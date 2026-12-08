@@ -53,15 +53,39 @@ const { app, migrate, pool } = require('./index');
     // أقل كمية، والسعر يحسبه الخادم لا المتصفح
     r = await call('/api/orders', { method: 'POST', token: t, body: { items: [{ product_id: pid, qty: 1 }] } });
     assert.strictEqual(r.status, 400);
-    r = await call('/api/orders', { method: 'POST', token: t, body: { items: [{ product_id: pid, qty: 3, price: 0.01 }] } });
+    r = await call('/api/orders', { method: 'POST', token: t, body: { items: [{ product_id: pid, qty: 3 }] } });
+    assert.strictEqual(r.status, 400, 'export order needs accepted return terms');
+    r = await call('/api/orders', { method: 'POST', token: t, body: { items: [{ product_id: pid, qty: 3, price: 0.01 }], accept_terms: true } });
     assert.strictEqual(r.status, 200);
     assert.strictEqual(r.body.kind, 'quote');
     assert.strictEqual(r.body.total, 108);
+    const oid = r.body.id;
+    // لا شحن قبل موافقة التاجر على المبلغ النهائي
+    r = await call('/api/admin/orders/' + oid, { method: 'PATCH', token: adm, body: { status: 'shipped' } });
+    assert.strictEqual(r.status, 400);
+    r = await call('/api/admin/orders/' + oid, { method: 'PATCH', token: adm, body: { status: 'quoted', final_total: 130 } });
+    assert.strictEqual(r.status, 200);
+    r = await call('/api/orders/' + oid + '/confirm', { method: 'POST', token: t, body: {} });
+    assert.strictEqual(r.status, 400, 'confirm needs terms');
+    r = await call('/api/orders/' + oid + '/confirm', { method: 'POST', token: t, body: { accept_terms: true } });
+    assert.strictEqual(r.status, 200);
+    r = await call('/api/admin/orders/' + oid, { method: 'PATCH', token: adm, body: { final_total: 99 } });
+    assert.strictEqual(r.status, 400, 'agreed amount is locked');
+    r = await call('/api/admin/orders/' + oid, { method: 'PATCH', token: adm, body: { status: 'shipped' } });
+    assert.strictEqual(r.status, 400, 'needs WhatsApp confirmation too');
+    r = await call('/api/admin/orders/' + oid, { method: 'PATCH', token: adm, body: { status: 'shipped', whatsapp_confirmed: true } });
+    assert.strictEqual(r.status, 200);
 
-    // نقله إلى محلي: يرى السعر المحلي
+    // نقله إلى محلي: يرى السعر المحلي، ونفس الشروط والتأكيد على طلبات الداخل
     await call('/api/admin/users/' + uid, { method: 'PATCH', token: adm, body: { status: 'approved', tier: 'domestic' } });
     r = await call('/api/products/' + pid, { token: t });
     assert.strictEqual(r.body.product.price, 30);
+    r = await call('/api/orders', { method: 'POST', token: t, body: { items: [{ product_id: pid, qty: 2 }] } });
+    assert.strictEqual(r.status, 400, 'domestic order needs terms too');
+    r = await call('/api/orders', { method: 'POST', token: t, body: { items: [{ product_id: pid, qty: 2 }], accept_terms: true } });
+    assert.strictEqual(r.body.kind, 'order');
+    r = await call('/api/admin/orders/' + r.body.id, { method: 'PATCH', token: adm, body: { status: 'confirmed' } });
+    assert.strictEqual(r.status, 400, 'domestic order cannot be confirmed without the trader');
 
     // إيقافه: يخرج من حسابه
     await call('/api/admin/users/' + uid, { method: 'PATCH', token: adm, body: { status: 'suspended' } });

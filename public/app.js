@@ -7,8 +7,9 @@ const usd = n => n == null ? '' : '\u2066$' + Number(n).toLocaleString('en-US', 
 const date = d => new Date(d).toLocaleDateString('ar-SY-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' });
 const TIER = { domestic: 'تاجر محلي (داخل سوريا)', export: 'تاجر تصدير (خارج سوريا)' };
 const USTATUS = { pending: ['قيد المراجعة', 'warn'], approved: ['معتمد', 'ok'], rejected: ['مرفوض', 'bad'], suspended: ['موقوف', 'bad'] };
-const OSTATUS = { new: ['جديد', 'warn'], quoted: ['أُرسل عرض السعر', 'warn'], confirmed: ['مؤكد', 'ok'], shipped: ['تم الشحن', 'ok'], delivered: ['تم التسليم', 'ok'], cancelled: ['ملغي', 'bad'] };
+const OSTATUS = { new: ['جديد', 'warn'], quoted: ['بانتظار تأكيد التاجر', 'warn'], confirmed: ['مؤكد', 'ok'], shipped: ['تم الشحن', 'ok'], delivered: ['تم التسليم', 'ok'], cancelled: ['ملغي', 'bad'] };
 const PAY = 'الدفع عند الاستلام فقط: شركة الشحن تسلّمك الطرد وتستلم منك المبلغ مباشرة. لا يوجد بيع بالآجل.';
+const RETURNS = 'شروط البيع بالجملة: قبل خروج البضاعة من عند المنتج نرسل لك المبلغ النهائي، وتؤكده مرتين: في التطبيق ثم على واتساب. بعد تأكيدك لا يوجد تبديل ولا إرجاع أبدًا، إلا إذا وصلت مخالفة للمواصفات المتفق عليها أو معيوبة، وعندها يتحمل إيبلا شوب جملة كلفة الإرجاع.';
 const COUNTRIES = ['سوريا', 'العراق', 'الأردن', 'لبنان', 'السعودية', 'الإمارات', 'الكويت', 'قطر', 'البحرين', 'عُمان', 'مصر', 'ليبيا', 'تونس', 'الجزائر', 'المغرب', 'السودان', 'اليمن', 'فلسطين', 'تركيا', 'أخرى'];
 
 function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2800); }
@@ -30,7 +31,7 @@ const view = html => { $('#view').innerHTML = html; window.scrollTo(0, 0); };
 function nav(){
   const r = location.hash.slice(1) || '/';
   const a = (href, label, extra) => `<a href="#${href}" class="${r === href || (href !== '/' && r.startsWith(href)) ? 'on' : ''}">${label}${extra || ''}</a>`;
-  let h = a('/', 'المنتجات');
+  let h = a('/', 'المنتجات') + a('/terms', 'الدفع والإرجاع');
   if (!S.user) h += a('/login', 'دخول') + a('/register', 'تسجيل تاجر');
   else if (isAdmin()) h += a('/admin', 'لوحة الإدارة') + `<a href="#/logout">خروج</a>`;
   else h += a('/cart', 'السلة', S.cart.length ? `<span class="count">${S.cart.length}</span>` : '') + a('/orders', 'طلباتي') + `<a href="#/logout">خروج</a>`;
@@ -57,7 +58,7 @@ async function catalog(params){
   const cat = params.get('cat') || '', qs = params.get('q') || '';
   view('<div class="empty">جارٍ التحميل…</div>');
   const d = await api('/api/products?' + new URLSearchParams({ cat, q: qs }));
-  const hero = !S.user ? `<div class="hero"><h1>منتجات سورية بسعر الجملة</h1><p>للتجار وأصحاب المحلات داخل سوريا وفي كل الدول العربية. الأسعار تظهر بعد تسجيل حسابك وموافقة الإدارة عليه. الدفع عند الاستلام عبر شركة الشحن.</p><a class="btn gold" href="#/register">سجّل كتاجر</a> <a class="btn light" href="#/login">لدي حساب</a></div>` : '';
+  const hero = !S.user ? `<div class="hero"><h1>منتجات سورية بسعر الجملة</h1><p>للتجار وأصحاب المحلات داخل سوريا وفي كل الدول العربية. الأسعار تظهر بعد تسجيل حسابك وموافقة الإدارة عليه. الدفع عند الاستلام عبر شركة الشحن. <a href="#/terms" style="color:#e3b448">اقرأ شروط الدفع والإرجاع</a></p><a class="btn gold" href="#/register">سجّل كتاجر</a> <a class="btn light" href="#/login">لدي حساب</a></div>` : '';
   view(`${hero}
     <form class="row" id="sf" style="margin-bottom:10px"><input class="grow" name="q" placeholder="ابحث عن منتج أو رمز…" value="${esc(qs)}"><button class="btn">بحث</button></form>
     <div class="chips" style="margin-bottom:12px"><a class="chip ${cat ? '' : 'on'}" href="#/">الكل</a>${S.cats.map(c => `<a class="chip ${String(c.id) === cat ? 'on' : ''}" href="#/?cat=${c.id}">${esc(c.name)}</a>`).join('')}</div>
@@ -79,7 +80,7 @@ async function product(id){
       <div class="thumbs">${p.images.map(u => `<img src="${esc(u)}" alt="" data-u="${esc(u)}">`).join('')}</div></div>
     <div><h1>${esc(p.name)}</h1>${p.sku ? `<div class="small muted">رمز المنتج: ${esc(p.sku)}</div>` : ''}
       <div style="margin:10px 0">${priceBox(p, d.prices)}</div>
-      <table class="attrs"><tr><td>وحدة البيع</td><td>${unitText(p)}</td></tr><tr><td>أقل كمية للطلب</td><td>${p.min_units} ${esc(p.unit_label)}</td></tr>${rows}<tr><td>الدفع</td><td>عند الاستلام عبر شركة الشحن (لا بيع بالآجل)</td></tr></table>
+      <table class="attrs"><tr><td>وحدة البيع</td><td>${unitText(p)}</td></tr><tr><td>أقل كمية للطلب</td><td>${p.min_units} ${esc(p.unit_label)}</td></tr>${rows}<tr><td>الدفع</td><td>عند الاستلام عبر شركة الشحن (لا بيع بالآجل)</td></tr><tr><td>التبديل والإرجاع</td><td>لا يوجد، إلا إن وصلت البضاعة مخالفة للمواصفات أو معيوبة، والكلفة علينا</td></tr></table>
       ${p.description ? `<p style="white-space:pre-line">${esc(p.description)}</p>` : ''}
       ${canBuy ? `<label>الكمية (${esc(p.unit_label)})</label><div class="qty"><button id="qm">−</button><input id="qv" inputmode="numeric" value="${p.min_units}"><button id="qp">+</button></div>
         <label>ملاحظة على الطلب (لون، مقاس… اختياري)</label><input id="qo" maxlength="200">
@@ -101,6 +102,33 @@ async function product(id){
   };
 }
 
+
+/* ---------- terms: how ordering, payment and returns work ---------- */
+function terms(){
+  view(`<div class="box" style="max-width:760px;margin:0 auto"><h1>كيف نعمل: الطلب والدفع والإرجاع</h1>
+    <p>إيبلا شوب جملة يبيع بالجملة فقط، للتجار وأصحاب المحلات داخل سوريا وخارجها. هذه الشروط تنطبق على كل طلب، فاقرأها قبل أن تطلب.</p>
+    <h2>١. خطوات الطلب</h2>
+    <ol><li>تختار المنتجات والكميات وترسل الطلب من السلة.</li>
+      <li>نراجع الطلب ونرسل لك <b>المبلغ النهائي</b> شاملًا أجرة الشحن.</li>
+      <li><b>تؤكد الطلب مرتين:</b> أولًا بزر «أوافق» في صفحة «طلباتي»، ثم برسالة تأكيد على واتساب.</li>
+      <li>بعد التأكيدين فقط تخرج البضاعة من عند المنتج إلى شركة الشحن.</li></ol>
+    <h2>٢. الدفع: طريقة واحدة فقط</h2>
+    <div class="note"><b>الدفع عند الاستلام عبر شركة الشحن.</b> لا يوجد بيع بالآجل أبدًا.</div>
+    <ul><li>المنتج يسلّم الطرد لشركة الشحن.</li>
+      <li>شركة الشحن توصل الطرد إليك في بلدك، داخل سوريا أو خارجها.</li>
+      <li>تدفع المبلغ النهائي لشركة الشحن عند استلام الطرد، وهي تحوّله إلينا.</li>
+      <li>لا يوجد دفع داخل الموقع أو التطبيق.</li></ul>
+    <h2>٣. التبديل والإرجاع</h2>
+    <div class="note bad"><b>بعد تأكيدك للطلب لا يمكن تبديله ولا إرجاعه.</b></div>
+    <p>الاستثناء الوحيد: أن تصل البضاعة <b>معيوبة</b> أو <b>غير مطابقة للمواصفات المتفق عليها</b> (الصنف، المقاس، اللون، الخامة، الكمية). في هذه الحالة فقط يُرجع الطلب، و<b>يتحمل إيبلا شوب جملة كلفة الإرجاع</b> كاملة.</p>
+    <p>لذلك راجع المنتج والكمية والمبلغ جيدًا قبل أن تؤكد. إن كان عندك أي سؤال، اسألنا قبل التأكيد.</p>
+    <h2>٤. إن وصلت البضاعة معيوبة أو مخالفة</h2>
+    <p>تواصل معنا فور الاستلام${S.cfg.whatsapp ? ` على <a href="https://wa.me/${esc(S.cfg.whatsapp)}" target="_blank" rel="noopener" dir="ltr">واتساب</a>` : ''}، وأرسل صورًا واضحة للطرد والبضاعة ورقم الطلب.</p>
+    <h2>٥. الأسعار</h2>
+    <p>الأسعار بالدولار وتظهر بعد موافقة الإدارة على حسابك. سعر التاجر داخل سوريا يختلف عن سعر التصدير، والإدارة تحدد نوع حسابك.</p>
+    ${S.user ? '' : '<p><a class="btn gold" href="#/register">سجّل كتاجر</a></p>'}</div>`);
+}
+
 /* ---------- cart & orders ---------- */
 function cart(){
   if (!S.user) return (location.hash = '#/login');
@@ -111,15 +139,17 @@ function cart(){
       <div class="grow"><b>${esc(l.name)}</b><div class="small muted">${l.qty} ${esc(l.unit_label)} × ${usd(l.price)}${l.options ? ' · ' + esc(l.options) : ''}</div></div>
       <div><b>${usd(l.qty * l.price)}</b><br><button class="btn light sm" data-rm="${i}">حذف</button></div></div>`).join('')}</div>
     <div class="box" style="margin-top:12px"><div class="row"><span class="grow">المجموع</span><span class="total">${usd(total)}</span></div>
-    ${exp ? '<p class="small muted">أنت تاجر تصدير: سيصل طلبك كطلب عرض سعر. نراجعه ونرسل لك السعر النهائي مع أجرة الشحن قبل التنفيذ.</p>' : '<p class="small muted">نؤكد الطلب معك ثم نرسله مع شركة الشحن.</p>'}
+    ${exp ? '<p class="small muted">أنت تاجر تصدير: سيصل طلبك كطلب عرض سعر. نراجعه ونرسل لك السعر النهائي مع أجرة الشحن قبل التنفيذ.</p>' : '<p class="small muted">نرسل لك المبلغ النهائي مع أجرة الشحن لتؤكده، ثم يخرج الطلب مع شركة الشحن.</p>'}
     <p class="note small">${PAY}</p>
+    <p class="note small">${RETURNS}</p><label style="color:var(--ink)"><input type="checkbox" id="terms" style="width:auto"> قرأت <a href="#/terms" target="_blank">شروط الدفع والإرجاع</a> وأوافق عليها</label>
     <label>ملاحظات (عنوان التسليم، موعد، تفاصيل…)</label><textarea id="note" maxlength="1000"></textarea>
     <p><button class="btn gold" id="send" ${approved() ? '' : 'disabled'}>${exp ? 'أرسل طلب عرض السعر' : 'أرسل الطلب'}</button></p></div>`);
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.cart.splice(+b.dataset.rm, 1); saveCart(); cart(); });
   $('#send').onclick = async e => {
+    if (!$('#terms').checked) return toast('وافق على الشروط أولًا');
     e.target.disabled = true;
     try {
-      const r = await api('/api/orders', { method: 'POST', body: { items: S.cart.map(l => ({ product_id: l.product_id, qty: l.qty, options: l.options })), note: $('#note').value } });
+      const r = await api('/api/orders', { method: 'POST', body: { items: S.cart.map(l => ({ product_id: l.product_id, qty: l.qty, options: l.options })), note: $('#note').value, accept_terms: true } });
       S.cart = []; saveCart(); toast(r.kind === 'quote' ? 'وصل طلب عرض السعر' : 'وصل طلبك'); location.hash = '#/orders';
     } catch (err){ toast(err.message); e.target.disabled = false; }
   };
@@ -131,15 +161,26 @@ function orderCard(o, admin){
     <table class="attrs">${o.items.map(i => `<tr><td>${esc(i.name)}${i.options ? ' · ' + esc(i.options) : ''}</td><td>${i.qty} ${esc(i.unit_label)} × ${usd(i.price)} = <b>${usd(i.line)}</b></td></tr>`).join('')}</table>
     <div class="row"><span class="grow">المجموع${o.kind === 'quote' ? ' (قبل الشحن)' : ''}</span><b>${usd(o.total)}</b></div>
     ${o.final_total != null ? `<div class="row"><span class="grow">السعر النهائي المعتمد</span><b class="price">${usd(o.final_total)}</b></div>` : ''}
-    ${!admin ? `<p class="small muted">الدفع عند الاستلام لشركة الشحن.</p>` : ''}${o.note ? `<p class="small">ملاحظة التاجر: ${esc(o.note)}</p>` : ''}${o.admin_note && !admin ? `<p class="small note ok">من الإدارة: ${esc(o.admin_note)}</p>` : ''}
+    ${!admin ? `<p class="small muted">الدفع عند الاستلام لشركة الشحن.</p>` : ''}
+    ${o.buyer_confirmed_at ? `<p class="small tag ok">أكّد التاجر في التطبيق ${date(o.buyer_confirmed_at)}</p> ` : ''}${o.whatsapp_confirmed_at ? `<p class="small tag ok">وصل تأكيده على واتساب</p>` : ''}
+    ${!admin && o.status === 'quoted' && o.final_total != null ? `<div class="note"><b>بانتظار تأكيدك:</b> المبلغ النهائي ${usd(o.final_total)} يُدفع لشركة الشحن عند الاستلام.<p style="font-weight:700;color:var(--bad)">انتبه: بعد التأكيد لا يمكن تبديل الطلب ولا إرجاعه، إلا إذا وصل معيوبًا أو غير مطابق للمواصفات المتفق عليها، وعندها نتحمل نحن كلفة الإرجاع.</p><p class="small">بعد الضغط على «أوافق» يفتح واتساب برسالة تأكيد جاهزة، أرسلها لنا. <a href="#/terms">الشروط كاملة</a></p>
+      <label style="color:var(--ink)"><input type="checkbox" data-terms="${o.id}" style="width:auto"> أوافق على المبلغ والشروط</label><p class="row"><button class="btn gold sm" data-ok="${o.id}">أوافق، أرسلوا الطلب</button><button class="btn light sm" data-no="${o.id}">لا أريد الطلب</button></p></div>` : ''}
+    ${admin && o.status !== 'cancelled' && !(o.buyer_confirmed_at && o.whatsapp_confirmed_at) ? `<p class="small muted">الخطوات: اكتب المبلغ النهائي واختر «أُرسل المبلغ النهائي»، ثم يؤكد التاجر في التطبيق وعلى واتساب. لا يمكن الشحن قبل التأكيدين.</p>` : ''}
+    ${o.note ? `<p class="small">ملاحظة التاجر: ${esc(o.note)}</p>` : ''}${o.admin_note && !admin ? `<p class="small note ok">من الإدارة: ${esc(o.admin_note)}</p>` : ''}
     ${admin ? `<div class="two"><div><label>الحالة</label><select data-st="${o.id}">${Object.keys(OSTATUS).map(k => `<option value="${k}" ${k === o.status ? 'selected' : ''}>${OSTATUS[k][0]}</option>`).join('')}</select></div>
       <div><label>المبلغ النهائي $ الذي تحصّله شركة الشحن</label><input data-fin="${o.id}" inputmode="decimal" value="${o.final_total == null ? '' : o.final_total}"></div></div>
-      <label>رسالة للتاجر</label><input data-an="${o.id}" value="${esc(o.admin_note)}"><p><button class="btn sm" data-save="${o.id}">حفظ</button></p>` : ''}</div>`;
+      <label style="color:var(--ink)"><input type="checkbox" data-wa="${o.id}" style="width:auto" ${o.whatsapp_confirmed_at ? 'checked' : ''}> وصل تأكيد التاجر على واتساب</label><label>رسالة للتاجر</label><input data-an="${o.id}" value="${esc(o.admin_note)}"><p><button class="btn sm" data-save="${o.id}">حفظ</button></p>` : ''}</div>`;
 }
 async function orders(){
   if (!S.user) return (location.hash = '#/login');
   const list = await api('/api/orders');
   view(`<h1>طلباتي</h1>${list.length ? list.map(o => orderCard(o)).join('') : '<div class="empty">لا توجد طلبات بعد.</div>'}`);
+  document.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.ok; if (!$(`[data-terms="${id}"]`).checked) return toast('ضع علامة الموافقة على الشروط أولًا');
+    try { await api(`/api/orders/${id}/confirm`, { method: 'POST', body: { accept_terms: true } }); toast('تم التأكيد. أرسل الآن التأكيد على واتساب'); orders(); const o = list.find(x => String(x.id) === id);
+    if (S.cfg.whatsapp) location.href = `https://wa.me/${S.cfg.whatsapp}?text=${encodeURIComponent(`أؤكد طلب الجملة رقم ${id} بمبلغ ${o.final_total}$ والدفع عند الاستلام، وأوافق على شروط البيع.`)}`; } catch (e){ toast(e.message); } });
+  document.querySelectorAll('[data-no]').forEach(b => b.onclick = async () => {
+    try { await api(`/api/orders/${b.dataset.no}/decline`, { method: 'POST', body: {} }); toast('أُلغي الطلب'); orders(); } catch (e){ toast(e.message); } });
 }
 
 /* ---------- accounts ---------- */
@@ -162,6 +203,7 @@ function register(){
     <label>رقم الهاتف (واتساب) مع رمز البلد</label><input name="phone" dir="ltr" inputmode="tel" placeholder="+963 9xx xxx xxx" required>
     <label>البريد الإلكتروني (اختياري)</label><input name="email" type="email" dir="ltr" maxlength="120">
     <label>كلمة السر (6 أحرف على الأقل)</label><input name="password" type="password" minlength="6" required>
+    <label style="color:var(--ink)"><input type="checkbox" required style="width:auto"> قرأت <a href="#/terms" target="_blank">شروط الدفع والإرجاع</a> وأوافق عليها</label>
     <p><button class="btn gold" style="width:100%">أرسل طلب التسجيل</button></p><p class="small muted">لديك حساب؟ <a href="#/login">ادخل</a></p></form>`);
   $('#f').onsubmit = async e => {
     e.preventDefault();
@@ -204,7 +246,7 @@ async function aOrders(){
   $('#adm').innerHTML = list.length ? list.map(o => orderCard(o, true)).join('') : '<div class="empty">لا توجد طلبات بعد.</div>';
   document.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
     const id = b.dataset.save;
-    try { await api('/api/admin/orders/' + id, { method: 'PATCH', body: { status: $(`[data-st="${id}"]`).value, final_total: $(`[data-fin="${id}"]`).value.trim(), admin_note: $(`[data-an="${id}"]`).value } }); toast('تم الحفظ'); }
+    try { await api('/api/admin/orders/' + id, { method: 'PATCH', body: { status: $(`[data-st="${id}"]`).value, final_total: $(`[data-fin="${id}"]`).value.trim(), whatsapp_confirmed: $(`[data-wa="${id}"]`).checked, admin_note: $(`[data-an="${id}"]`).value } }); toast('تم الحفظ'); }
     catch (e){ toast(e.message); }
   });
 }
@@ -290,6 +332,7 @@ async function route(){
   try {
     if (!parts.length) await catalog(params);
     else if (parts[0] === 'p') await product(parts[1]);
+    else if (parts[0] === 'terms') terms();
     else if (parts[0] === 'login') login();
     else if (parts[0] === 'register') register();
     else if (parts[0] === 'cart') cart();

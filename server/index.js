@@ -66,6 +66,9 @@ async function migrate(){
     created_at timestamptz not null default now(), updated_at timestamptz not null default now())`);
   await q(`create table if not exists settings (key text primary key, value jsonb not null)`);
   await q(`create index if not exists orders_user on orders (user_id)`);
+  await q(`alter table orders add column if not exists terms_accepted_at timestamptz`);
+  await q(`alter table orders add column if not exists buyer_confirmed_at timestamptz`);
+  await q(`alter table orders add column if not exists whatsapp_confirmed_at timestamptz`);
   const c = await q('select count(*)::int as n from categories');
   if (!c.rows[0].n){
     await q(`insert into categories (name, fields, sort) values ($1, $2, 1)`, ['ألبسة', JSON.stringify([
@@ -223,16 +226,31 @@ app.post('/api/orders', h(async (req, res) => {
   total = Math.round(total * 100) / 100;
   /* تاجر التصدير يرسل «طلب عرض سعر»: الإدارة تضيف الشحن وتؤكد السعر النهائي يدويًا */
   const kind = u.tier === 'export' ? 'quote' : 'order';
-  const r = await q(`insert into orders (user_id, kind, tier, items, total, note) values ($1,$2,$3,$4,$5,$6) returning id`,
+  /* شرط كل طلبات الجملة (داخل سوريا وتصدير): لا تبديل ولا إرجاع إلا لبضاعة مخالفة للمواصفات المتفق عليها أو معيوبة، وعندها يتحمل المتجر الكلفة */
+  if (req.body.accept_terms !== true) throw bad('يجب الموافقة على شروط الإرجاع قبل إرسال الطلب');
+  const r = await q(`insert into orders (user_id, kind, tier, items, total, note, terms_accepted_at) values ($1,$2,$3,$4,$5,$6, now()) returning id`,
     [u.id, kind, u.tier, JSON.stringify(items), total, str(req.body.note, 1000)]);
   res.json({ id: r.rows[0].id, kind, total });
 }));
 function orderOut(o, withUser){
   const out = { id: o.id, kind: o.kind, tier: o.tier, status: o.status, items: o.items, total: Number(o.total), currency: o.currency,
-    final_total: o.final_total == null ? null : Number(o.final_total), note: o.note, admin_note: o.admin_note, created_at: o.created_at, updated_at: o.updated_at };
+    final_total: o.final_total == null ? null : Number(o.final_total), terms_accepted_at: o.terms_accepted_at, buyer_confirmed_at: o.buyer_confirmed_at, whatsapp_confirmed_at: o.whatsapp_confirmed_at, note: o.note, admin_note: o.admin_note, created_at: o.created_at, updated_at: o.updated_at };
   if (withUser) out.trader = { id: o.user_id, name: o.u_name, business: o.u_business, phone: o.u_phone, country: o.u_country, city: o.u_city };
   return out;
 }
+/* موافقة التاجر على عرض السعر النهائي: بعدها فقط يُسلَّم الطلب لشركة الشحن، ولا إرجاع إلا لمخالفة المواصفات أو عيب */
+app.post('/api/orders/:id/:act', h(async (req, res) => {
+  needUser(req);
+  const act = req.params.act; if (act !== 'confirm' && act !== 'decline') throw new HttpError(404, 'غير موجود');
+  const r0 = await q('select * from orders where id=$1 and user_id=$2', [int(req.params.id, 0, 1e9), req.user.id]); const o = r0.rows[0];
+  if (!o) throw new HttpError(404, 'الطلب غير موجود');
+  if (o.status !== 'quoted' || o.final_total == null) throw bad('لا يوجد مبلغ نهائي بانتظار موافقتك على هذا الطلب');
+  if (act === 'confirm'){
+    if (req.body.accept_terms !== true) throw bad('يجب الموافقة على شروط الإرجاع');
+    await q(`update orders set status='confirmed', buyer_confirmed_at=now(), updated_at=now() where id=$1`, [o.id]);
+  } else await q(`update orders set status='cancelled', updated_at=now() where id=$1`, [o.id]);
+  res.json({ ok: true });
+}));
 app.get('/api/orders', h(async (req, res) => {
   needUser(req);
   const r = await q('select * from orders where user_id=$1 order by id desc limit 200', [req.user.id]);
@@ -343,9 +361,17 @@ app.patch('/api/admin/orders/:id', h(async (req, res) => {
   if (!o) throw new HttpError(404, 'الطلب غير موجود');
   const status = b.status !== undefined ? b.status : o.status;
   if (!STATUSES.includes(status)) throw bad('حالة غير معروفة');
+  /* البضاعة لا تخرج من عند المنتج إلا بعد تأكيدين من التاجر: في التطبيق، ثم على واتساب */
+  const wa = b.whatsapp_confirmed !== undefined ? (b.whatsapp_confirmed ? (o.whatsapp_confirmed_at || new Date()) : null) : o.whatsapp_confirmed_at;
+  if (status !== o.status && ['confirmed', 'shipped', 'delivered'].includes(status) && !o.buyer_confirmed_at)
+    throw bad('لا يُؤكَّد الطلب ولا يُشحن قبل موافقة التاجر على المبلغ النهائي في التطبيق');
+  if (status !== o.status && ['shipped', 'delivered'].includes(status) && !wa)
+    throw bad('لا يُشحن الطلب قبل وصول تأكيد التاجر على واتساب');
   const fin = b.final_total !== undefined ? (b.final_total === '' || b.final_total === null ? null : money(b.final_total)) : o.final_total;
-  await q('update orders set status=$2, admin_note=$3, final_total=$4, updated_at=now() where id=$1',
-    [id, status, b.admin_note !== undefined ? str(b.admin_note, 1000) : o.admin_note, fin]);
+  if (status === 'quoted' && fin == null) throw bad('اكتب المبلغ النهائي قبل إرسال العرض للتاجر');
+  if (o.buyer_confirmed_at && fin !== null && Number(fin) !== Number(o.final_total)) throw bad('التاجر وافق على هذا المبلغ، لا يمكن تغييره');
+  await q('update orders set status=$2, admin_note=$3, final_total=$4, whatsapp_confirmed_at=$5, updated_at=now() where id=$1',
+    [id, status, b.admin_note !== undefined ? str(b.admin_note, 1000) : o.admin_note, fin, wa]);
   res.json({ ok: true });
 }));
 app.put('/api/admin/settings', h(async (req, res) => {
