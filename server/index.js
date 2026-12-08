@@ -116,12 +116,19 @@ async function loadUser(req){
   return r.rows[0] || null;
 }
 async function newSession(userId){ const t = crypto.randomBytes(24).toString('hex'); await q('insert into sessions (token, user_id) values ($1,$2)', [t, userId]); return t; }
+function checkNewPass(pass){ if (pass.length < 8 || pass.length > 64) throw bad('كلمة السر من 8 إلى 64 حرفًا'); }
+/* حد المحاولات: 10 لكل عنوان و20 لكل رقم خلال ربع ساعة. الجدول يُنظَّف كل 10 دقائق حتى لا يكبر */
 const tries = new Map();
-function throttle(key){
+function throttle(key, max){
   const now = Date.now(), t = tries.get(key) || { n: 0, at: now };
   if (now - t.at > 15 * 60000){ t.n = 0; t.at = now; }
   t.n++; tries.set(key, t);
-  if (t.n > 10) throw new HttpError(429, 'محاولات كثيرة، حاول بعد ربع ساعة');
+  if (t.n > (max || 10)) throw new HttpError(429, 'محاولات كثيرة، حاول بعد ربع ساعة');
+}
+function housekeeping(){
+  const now = Date.now();
+  for (const [k, t] of tries) if (now - t.at > 15 * 60000) tries.delete(k);
+  q(`delete from sessions where created_at < now() - ($1 || ' days')::interval`, [String(SESSION_DAYS)]).catch(() => {});
 }
 
 /* ---------- app ---------- */
@@ -130,7 +137,10 @@ app.disable('x-powered-by');
 app.set('trust proxy', 'loopback');
 app.use(express.json({ limit: '8mb' }));
 app.use((req, res, next) => {
-  res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' });
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY',
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()', 'Cross-Origin-Opener-Policy': 'same-origin' });
+  if (req.secure) res.set('Strict-Transport-Security', 'max-age=31536000');
   next();
 });
 const h = fn => async (req, res, next) => {
@@ -149,7 +159,7 @@ app.post('/api/register', h(async (req, res) => {
   const phone = normPhone(b.phone), pass = String(b.password || '');
   const name = str(b.name, 80), business = str(b.business, 120), country = str(b.country, 60), city = str(b.city, 60);
   if (!phone) throw bad('رقم الهاتف غير صحيح. اكتبه مع رمز البلد، مثل +963 9xx xxx xxx');
-  if (pass.length < 6 || pass.length > 64) throw bad('كلمة السر من 6 إلى 64 حرفًا');
+  checkNewPass(pass);
   if (!name || !business || !country) throw bad('الاسم واسم المحل أو الشركة والبلد مطلوبة');
   const ex = await q('select id from users where phone=$1', [phone]);
   if (ex.rows[0]) throw bad('هذا الرقم مسجّل من قبل، سجّل الدخول');
@@ -159,11 +169,21 @@ app.post('/api/register', h(async (req, res) => {
 }));
 app.post('/api/login', h(async (req, res) => {
   const phone = normPhone((req.body || {}).phone);
-  throttle('login:' + req.ip); if (phone) throttle('login:' + phone);
+  throttle('login:' + req.ip); if (phone) throttle('login:' + phone, 20);
   const r = await q('select * from users where phone=$1', [phone]);
   const u = r.rows[0];
   if (!u || !checkPass(String(req.body.password || ''), u.pass)) throw bad('الرقم أو كلمة السر غير صحيحة');
   res.json({ token: await newSession(u.id), user: userOut(u) });
+}));
+/* تغيير كلمة السر: تُلغى كل الجلسات الأخرى ويُعطى رمز دخول جديد */
+app.post('/api/me/password', h(async (req, res) => {
+  needUser(req); throttle('pw:' + req.user.id);
+  const b = req.body || {}, pass = String(b.password || '');
+  if (!checkPass(String(b.current || ''), req.user.pass)) throw bad('كلمة السر الحالية غير صحيحة');
+  checkNewPass(pass);
+  await q('update users set pass=$2 where id=$1', [req.user.id, hashPass(pass)]);
+  await q('delete from sessions where user_id=$1', [req.user.id]);
+  res.json({ token: await newSession(req.user.id) });
 }));
 app.post('/api/logout', h(async (req, res) => {
   const m = /^Bearer ([a-f0-9]{48})$/.exec(req.get('authorization') || '');
@@ -198,7 +218,8 @@ app.get('/api/products/:id', h(async (req, res) => {
 }));
 app.get('/img/:id', async (req, res, next) => {
   try {
-    const r = await q('select mime, data from images where id=$1', [String(req.params.id).replace(/[^\w]/g, '')]);
+    if (!/^[a-f0-9]{20}$/.test(req.params.id)) return next();   // صور الهوية (الشعار، شيخ الكار) ملفات ثابتة
+    const r = await q('select mime, data from images where id=$1', [req.params.id]);
     if (!r.rows[0]) return res.status(404).end();
     res.set('Cache-Control', 'public, max-age=31536000, immutable').type(r.rows[0].mime).send(r.rows[0].data);
   } catch (e){ next(e); }
@@ -290,6 +311,19 @@ app.patch('/api/admin/users/:id', h(async (req, res) => {
     [id, status, tier, b.admin_note !== undefined ? str(b.admin_note, 500) : u.admin_note]);
   if (status !== 'approved') await q('delete from sessions where user_id=$1 and $2', [id, status === 'suspended']);
   res.json({ ok: true });
+}));
+
+/* نسي التاجر كلمة السر: الإدارة تنشئ كلمة سر مؤقتة وترسلها له على واتساب بعد التحقق من رقمه */
+app.post('/api/admin/users/:id/reset-password', h(async (req, res) => {
+  needAdmin(req);
+  const id = int(req.params.id, 0, 1e9);
+  const r0 = await q(`select id from users where id=$1 and role='trader'`, [id]);
+  if (!r0.rows[0]) throw new HttpError(404, 'التاجر غير موجود');
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789', bytes = crypto.randomBytes(10);
+  const password = Array.from(bytes, x => abc[x % abc.length]).join('');
+  await q('update users set pass=$2 where id=$1', [id, hashPass(password)]);
+  await q('delete from sessions where user_id=$1', [id]);
+  res.json({ password });
 }));
 
 async function saveImage(dataUrl){
@@ -398,7 +432,7 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module){
-  migrate().then(() => app.listen(PORT, '127.0.0.1', () => console.log('eblashop-jumla on :' + PORT)))
+  migrate().then(() => { setInterval(housekeeping, 10 * 60000).unref(); app.listen(PORT, '127.0.0.1', () => console.log('eblashop-jumla on :' + PORT)); })
     .catch(e => { console.error(e); process.exit(1); });
 }
 module.exports = { app, migrate, pool, normPhone, productOut, canSeePrices };

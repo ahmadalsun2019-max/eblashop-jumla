@@ -1,0 +1,39 @@
+name: Build demo APK (no server)
+
+# نسخة تجريبية للعرض على الزبائن: تعمل بدون إنترنت وبدون سيرفر، ببيانات وصور توضيحية.
+# يدوي: Actions ← Build demo APK ← Run workflow. الملف يظهر أسفل صفحة التشغيل.
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - name: Build the demo web files
+        run: bash demo/build.sh dist-demo
+      - name: Point the app at the bundled demo instead of the live site
+        run: |
+          node -e '
+            const fs = require("fs");
+            const c = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
+            c.webDir = "dist-demo"; c.appName = "جملة تجريبي"; delete c.server;
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(c, null, 2));'
+          sed -i 's#<string name="app_name">.*</string>#<string name="app_name">جملة تجريبي</string>#; s#<string name="title_activity_main">.*</string>#<string name="title_activity_main">جملة تجريبي</string>#' android/app/src/main/res/values/strings.xml
+          sed -i 's#applicationId "com.eblashop.jumla"#applicationId "com.eblashop.jumla.demo"#' android/app/build.gradle
+      - run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "eblashop-jumla-demo-${{ github.run_number }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eblashop-jumla-demo-apk-${{ github.run_number }}
+          path: eblashop-jumla-demo-*.apk
+          retention-days: 30

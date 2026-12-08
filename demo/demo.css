@@ -1,0 +1,7 @@
+/* شريط النسخة التجريبية */
+#demobar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#2a1d05;color:#F3E3AE;font-size:12.5px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;line-height:1.4}
+#demobar b{background:#C8AC50;color:#0A4644;padding:1px 9px;border-radius:9px;font-weight:800}
+#demobar label{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+#demobar select,#demobar button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:5px 8px;background:#fff;color:#0A4644;min-height:32px}
+#demobar button{background:transparent;color:#F3E3AE;text-decoration:underline}
+#demobar+.hdr{top:0}

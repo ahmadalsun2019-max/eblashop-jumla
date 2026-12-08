@@ -30,9 +30,9 @@ const { app, migrate, pool } = require('./index');
 
     // تاجر سجّل ولم يُعتمد
     const phone = '+9647' + String(Date.now()).slice(-9);
-    const reg = await call('/api/register', { method: 'POST', body: { phone, password: 'secret1', name: 'تاجر', business: 'محل بغداد', country: 'العراق' } });
+    const reg = await call('/api/register', { method: 'POST', body: { phone, password: 'secret12', name: 'تاجر', business: 'محل بغداد', country: 'العراق' } });
     assert.strictEqual(reg.status, 200, JSON.stringify(reg.body));
-    const t = reg.body.token, uid = reg.body.user.id;
+    let t = reg.body.token; const uid = reg.body.user.id;
     r = await call('/api/products', { token: t });
     assert.deepStrictEqual(hasPrice(r.body.products), [], 'pending trader must not receive prices');
     r = await call('/api/orders', { method: 'POST', token: t, body: { items: [{ product_id: pid, qty: 2 }] } });
@@ -86,6 +86,27 @@ const { app, migrate, pool } = require('./index');
     assert.strictEqual(r.body.kind, 'order');
     r = await call('/api/admin/orders/' + r.body.id, { method: 'PATCH', token: adm, body: { status: 'confirmed' } });
     assert.strictEqual(r.status, 400, 'domestic order cannot be confirmed without the trader');
+
+    // كلمة السر: قصيرة مرفوضة، والحالية مطلوبة، وبعد التغيير تُلغى الجلسات القديمة
+    r = await call('/api/register', { method: 'POST', body: { phone: '+9647' + String(Date.now() + 7).slice(-9), password: 'short', name: 'x', business: 'y', country: 'العراق' } });
+    assert.strictEqual(r.status, 400, 'short password rejected');
+    r = await call('/api/me/password', { method: 'POST', token: t, body: { current: 'wrong-pass', password: 'newsecret99' } });
+    assert.strictEqual(r.status, 400);
+    r = await call('/api/me/password', { method: 'POST', token: t, body: { current: 'secret12', password: 'newsecret99' } });
+    assert.strictEqual(r.status, 200); const old = t; t = r.body.token;
+    assert.strictEqual((await call('/api/me', { token: old })).body.user, null, 'old session revoked');
+    assert((await call('/api/me', { token: t })).body.user, 'new session works');
+    // الإدارة تنشئ كلمة سر مؤقتة؛ التاجر لا يستطيع ذلك
+    r = await call('/api/admin/users/' + uid + '/reset-password', { method: 'POST', token: t, body: {} });
+    assert.strictEqual(r.status, 403);
+    r = await call('/api/admin/users/' + uid + '/reset-password', { method: 'POST', token: adm, body: {} });
+    assert.strictEqual(r.status, 200); assert(r.body.password.length >= 10);
+    assert.strictEqual((await call('/api/me', { token: t })).body.user, null, 'reset revokes sessions');
+    r = await call('/api/login', { method: 'POST', body: { phone, password: r.body.password } });
+    assert.strictEqual(r.status, 200); t = r.body.token;
+    // رؤوس الحماية
+    const hr = await fetch(base + '/');
+    assert(/frame-ancestors 'none'/.test(hr.headers.get('content-security-policy')), 'CSP header');
 
     // إيقافه: يخرج من حسابه
     await call('/api/admin/users/' + uid, { method: 'PATCH', token: adm, body: { status: 'suspended' } });

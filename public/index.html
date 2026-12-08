@@ -3,21 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f3d3e">
+<meta name="theme-color" content="#11746E">
+<meta name="description" content="إيبلا شوب جملة: منتجات سورية بسعر الجملة للتجار داخل سوريا وخارجها.">
 <title>إيبلا شوب جملة</title>
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/img/logo-48.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/logo-180.png">
+<link rel="preload" href="/fonts/tajawal-ar-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/tajawal-ar-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
 </head>
 <body>
-<header class="top">
-  <a href="#/" class="brand"><img src="/icon.svg" alt=""><span><b id="storeName">إيبلا شوب جملة</b><small id="tagline">بيع بالجملة للتجار فقط</small></span></a>
-  <div class="row" style="gap:6px;justify-content:flex-end"><nav id="nav"></nav><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div>
-</header>
-<div id="banner"></div>
+<header class="hdr" id="hdr"></header>
 <main id="view"></main>
-<div id="toast" role="status"></div>
-<script src="/i18n.js"></script>
-<script src="/app.js"></script>
+<nav class="bnav" id="bnav" aria-label="القائمة"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px;text-align:center">يحتاج الموقع إلى تفعيل JavaScript.</p></noscript>
+<script src="/i18n.js?v=3"></script>
+<script src="/app.js?v=3"></script>
 </body>
 </html>

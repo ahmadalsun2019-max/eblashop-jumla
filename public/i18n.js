@@ -248,7 +248,124 @@ window.I18N = {
   'لا يُشحن الطلب قبل وصول تأكيد التاجر على واتساب': ['The order cannot ship before the trader’s WhatsApp confirmation', 'La commande ne peut être expédiée avant la confirmation WhatsApp du client'],
   'اكتب المبلغ النهائي قبل إرسال العرض للتاجر': ['Enter the final amount before sending it to the trader', 'Saisissez le montant final avant de l’envoyer au client'],
   'التاجر وافق على هذا المبلغ، لا يمكن تغييره': ['The trader accepted this amount; it cannot be changed', 'Le client a accepté ce montant ; il ne peut plus être modifié'],
-  'الملف كبير جدًا': ['File too large', 'Fichier trop volumineux']
+  'الملف كبير جدًا': ['File too large', 'Fichier trop volumineux'],
+  // ---- الهوية الجديدة، شيخ الكار، الحساب (النسخة 2)
+  'تاجر محلي': ['Local trader', 'Commerçant local'],
+  'داخل سوريا': ['inside Syria', 'en Syrie'],
+  'تاجر تصدير': ['Export trader', 'Commerçant export'],
+  'خارج سوريا': ['outside Syria', 'hors de Syrie'],
+  'محل ألبسة': ['Clothing shop', 'Boutique de vêtements'],
+  'موزّع': ['Distributor', 'Distributeur'],
+  'مستورد': ['Importer', 'Importateur'],
+  'متجر إلكتروني': ['Online shop', 'Boutique en ligne'],
+  'الكتالوج': ['Catalogue', 'Catalogue'],
+  'أصول الكار': ['House rules', 'Règles du métier'],
+  'الإدارة': ['Admin', 'Administration'],
+  'حسابي': ['My account', 'Mon compte'],
+  'إيبلا شوب': ['Ebla Shop', 'Ebla Shop'],
+  'جملة': ['Wholesale', 'Gros'],
+  'القائمة': ['Menu', 'Menu'],
+  'منتجات سورية بسعر الجملة، للتجار داخل سوريا وخارجها.': ['Syrian products at wholesale prices, for traders inside and outside Syria.', 'Produits syriens au prix de gros, pour les commerçants en Syrie et à l’étranger.'],
+  'شيخ الكار': ['The Master Trader', 'Le Maître du métier'],
+  'أهلين وسهلين! هون بتلاقي بضاعة سورية بسعر الجملة. سجّل كتاجر، وبس نعتمد حسابك بتبين لك الأسعار.': ['Welcome! Here you’ll find Syrian goods at wholesale prices. Register as a trader, and once we approve your account, the prices appear.', 'Bienvenue ! Ici, des marchandises syriennes au prix de gros. Inscrivez-vous comme commerçant : dès que votre compte est validé, les prix s’affichent.'],
+  'الأسعار للتجار المعتمدين': ['Prices for approved traders', 'Prix réservés aux commerçants validés'],
+  'الدفع عند الاستلام': ['Cash on delivery', 'Paiement à la livraison'],
+  'تأكيد مرتين قبل الشحن': ['Confirmed twice before shipping', 'Double confirmation avant expédition'],
+  'تصفّح الكتالوج': ['Browse the catalogue', 'Parcourir le catalogue'],
+  'سجّل كتاجر لرؤية السعر': ['Register to see the price', 'Inscrivez-vous pour voir le prix'],
+  'السعر بعد اعتماد حسابك': ['Price after account approval', 'Prix après validation du compte'],
+  'قائمتك:': ['Your list:', 'Votre liste :'],
+  'أسعار التصدير': ['Export prices', 'Prix export'],
+  'أسعار السوق المحلي': ['Local market prices', 'Prix marché local'],
+  'سجّل حسابك كتاجر، وبعد موافقة الإدارة تظهر لك أسعار الجملة.': ['Register as a trader. Once the admin approves you, wholesale prices appear.', 'Inscrivez-vous comme commerçant. Après validation, les prix de gros s’affichent.'],
+  'حسابك {s}': ['Your account: {s}', 'Votre compte : {s}'],
+  'تظهر لك الأسعار ويمكنك الطلب بعد اعتماد حسابك.': ['Prices and ordering become available once your account is approved.', 'Les prix et la commande sont disponibles après validation de votre compte.'],
+  'كل المنتجات': ['All products', 'Tous les produits'],
+  'نتائج البحث عن': ['Results for', 'Résultats pour'],
+  'مسح': ['Clear', 'Effacer'],
+  'أقل طلب': ['Min. order', 'Commande min.'],
+  'لا توجد نتائج. جرّب كلمة أخرى.': ['No results. Try another word.', 'Aucun résultat. Essayez un autre mot.'],
+  'أسعار القائمتين': ['Both price lists', 'Les deux listes de prix'],
+  'سعر': ['Price per', 'Prix par'],
+  'حساب معتمد': ['Approved account', 'Compte validé'],
+  'عند الاستلام': ['On delivery', 'À la livraison'],
+  'عبر شركة الشحن. لا يوجد بيع بالآجل، ولا إرجاع بعد التأكيد إلا لعيب أو مخالفة للمواصفات.': ['through the shipping company. No credit sales, and no returns after confirmation unless defective or not as specified.', 'via le transporteur. Aucune vente à crédit, et aucun retour après confirmation sauf défaut ou non-conformité.'],
+  'حالة حسابك': ['Account status', 'État du compte'],
+  'واتساب': ['WhatsApp', 'WhatsApp'],
+  'من شيخ الكار': ['From the Master Trader', 'Du Maître du métier'],
+  '«اللي أوّله شرط، آخره نور»': ['“Clear terms first, no trouble after”', '« Conditions claires au début, pas de soucis à la fin »'],
+  'القواعد نفسها للتجار داخل سوريا وخارجها.': ['The same rules apply to traders inside and outside Syria.', 'Les mêmes règles s’appliquent en Syrie et à l’étranger.'],
+  'عندك سؤال قبل أن تطلب؟': ['A question before you order?', 'Une question avant de commander ?'],
+  'راسلنا على واتساب ونجيبك.': ['Message us on WhatsApp and we’ll answer.', 'Écrivez-nous sur WhatsApp, nous vous répondrons.'],
+  'سلّتك فارغة': ['Your cart is empty', 'Votre panier est vide'],
+  'أضف سيريات من الكتالوج، وأنا بستناك هون.': ['Add series from the catalogue. I’ll be waiting right here.', 'Ajoutez des séries depuis le catalogue. Je vous attends ici.'],
+  'طلباتي السابقة': ['My previous orders', 'Mes commandes précédentes'],
+  'لكل': ['per', 'par'],
+  'المجموع قبل الشحن': ['Total before shipping', 'Total hors transport'],
+  'تدفع لشركة الشحن عند استلام الطرد. لا آجل.': ['You pay the shipping company when you receive the parcel. No credit.', 'Vous payez le transporteur à la réception du colis. Pas de crédit.'],
+  'إلا إذا وصلت البضاعة معيوبة أو غير مطابقة للمواصفات المتفق عليها، وعندها نتحمل نحن كلفة الإرجاع.': ['unless the goods arrive defective or not matching the agreed specifications; then we pay the return cost.', 'sauf si la marchandise arrive défectueuse ou non conforme aux spécifications convenues ; nous payons alors le retour.'],
+  'يمكنك الطلب بعد اعتماد حسابك.': ['You can order once your account is approved.', 'Vous pourrez commander après validation de votre compte.'],
+  'بانتظار تأكيدك': ['Awaiting your confirmation', 'En attente de votre confirmation'],
+  'تأكيد التاجر في التطبيق': ['Trader’s in-app confirmation', 'Confirmation du client dans l’app'],
+  'تأكيدك في التطبيق': ['Your in-app confirmation', 'Votre confirmation dans l’app'],
+  'لم يؤكد بعد': ['Not confirmed yet', 'Pas encore confirmé'],
+  'تأكيد التاجر على واتساب': ['Trader’s WhatsApp confirmation', 'Confirmation du client sur WhatsApp'],
+  'تأكيدك على واتساب': ['Your WhatsApp confirmation', 'Votre confirmation sur WhatsApp'],
+  'وصل التأكيد': ['Received', 'Reçue'],
+  'أرسل التأكيد على واتساب': ['Send confirmation on WhatsApp', 'Envoyer la confirmation sur WhatsApp'],
+  'بانتظار رسالتك': ['Waiting for your message', 'En attente de votre message'],
+  'رسالة جاهزة بعد الخطوة 1': ['Ready-made message after step 1', 'Message prêt après l’étape 1'],
+  'انتبه قبل التأكيد': ['Read before confirming', 'Attention avant de confirmer'],
+  'المبلغ {x} يُدفع لشركة الشحن عند الاستلام. لا آجل.': ['The amount {x} is paid to the shipping company on delivery. No credit.', 'Le montant {x} est payé au transporteur à la livraison. Pas de crédit.'],
+  'بعد التأكيد لا يمكن تبديل الطلب ولا إرجاعه، إلا إذا وصل معيوبًا أو غير مطابق للمواصفات المتفق عليها، وعندها نتحمل نحن كلفة الإرجاع.': ['After confirmation the order cannot be exchanged or returned, unless it arrives defective or not matching the agreed specifications; then we pay the return cost.', 'Après confirmation, la commande ne peut être ni échangée ni retournée, sauf si elle arrive défectueuse ou non conforme ; nous payons alors le retour.'],
+  'البضاعة لا تخرج من المعمل قبل التأكيدين.': ['Goods leave the factory only after both confirmations.', 'La marchandise ne quitte l’atelier qu’après les deux confirmations.'],
+  'طلب عرض سعر': ['Quote request', 'Demande de devis'],
+  'طلب جملة': ['Wholesale order', 'Commande de gros'],
+  'المبلغ النهائي': ['Final amount', 'Montant final'],
+  'مع الشحن · يُدفع لشركة الشحن عند الاستلام': ['incl. shipping · paid to the shipper on delivery', 'transport compris · payé au transporteur à la livraison'],
+  'نراجع طلبك الآن، ونرسل لك المبلغ النهائي مع أجرة الشحن.': ['We’re reviewing your order and will send the final amount including shipping.', 'Nous vérifions votre commande et vous envoyons le montant final, transport compris.'],
+  'أُرسل المبلغ النهائي': ['Final amount sent', 'Montant final envoyé'],
+  'المبلغ النهائي $ مع الشحن': ['Final amount $ incl. shipping', 'Montant final $ transport compris'],
+  'رسالة للتاجر (مثلًا: موعد التسليم المتوقع)': ['Message to trader (e.g. expected delivery date)', 'Message au client (ex. date de livraison prévue)'],
+  'إلغاء هذا الطلب؟': ['Cancel this order?', 'Annuler cette commande ?'],
+  'نسيت كلمة السر؟ راسلنا على واتساب من رقمك المسجّل، ونرسل لك كلمة سر جديدة.': ['Forgot your password? Message us on WhatsApp from your registered number and we’ll send you a new one.', 'Mot de passe oublié ? Écrivez-nous sur WhatsApp depuis votre numéro enregistré, nous vous en enverrons un nouveau.'],
+  'راسلنا': ['Message us', 'Écrivez-nous'],
+  '١ · بياناتك': ['1 · Your details', '1 · Vos infos'],
+  '٢ · المراجعة': ['2 · Review', '2 · Vérification'],
+  '٣ · الأسعار': ['3 · Prices', '3 · Prix'],
+  'نوع النشاط': ['Type of business', 'Type d’activité'],
+  'رقم واتساب مع رمز البلد': ['WhatsApp number with country code', 'Numéro WhatsApp avec indicatif'],
+  'كلمة السر (8 أحرف على الأقل)': ['Password (at least 8 characters)', 'Mot de passe (8 caractères minimum)'],
+  'بعد الإرسال يُختم حسابك «قيد المراجعة» حتى تراجعه الإدارة وتحدد نوعه، ثم تظهر لك الأسعار.': ['After you submit, your account is stamped “under review” until the admin checks it and sets its type; then prices appear.', 'Après l’envoi, votre compte est marqué « en vérification » jusqu’à ce que l’administration le valide et fixe son type ; les prix s’affichent ensuite.'],
+  'تغيير كلمة السر': ['Change password', 'Changer le mot de passe'],
+  'كلمة السر الحالية': ['Current password', 'Mot de passe actuel'],
+  'كلمة السر الجديدة': ['New password', 'Nouveau mot de passe'],
+  'أعد كتابتها': ['Repeat it', 'Répétez-le'],
+  'كلمتا السر غير متطابقتين': ['The passwords don’t match', 'Les mots de passe ne correspondent pas'],
+  'تم تغيير كلمة السر': ['Password changed', 'Mot de passe modifié'],
+  'وصلنا طلبك يا {n}': ['We got your request, {n}', 'Demande bien reçue, {n}'],
+  'الإدارة عم تراجع بياناتك. بس ينختم حسابك «معتمد» بتبين لك الأسعار.': ['The admin is reviewing your details. Once your account is stamped “approved”, the prices appear.', 'L’administration vérifie vos informations. Dès que votre compte est « validé », les prix s’affichent.'],
+  'لم تتم الموافقة على حسابك. راسلنا لنعرف السبب.': ['Your account was not approved. Message us to find out why.', 'Votre compte n’a pas été validé. Écrivez-nous pour en savoir plus.'],
+  'حسابك موقوف حاليًا.': ['Your account is currently suspended.', 'Votre compte est actuellement suspendu.'],
+  'أرسلت بياناتك': ['You sent your details', 'Vous avez envoyé vos infos'],
+  'الإدارة تراجعها وتحدد نوع حسابك': ['The admin reviews them and sets your account type', 'L’administration les vérifie et fixe le type de compte'],
+  'تظهر لك أسعار قائمتك': ['Your price list appears', 'Votre liste de prix s’affiche'],
+  'تصفّح بدون أسعار': ['Browse without prices', 'Parcourir sans prix'],
+  'أصول الكار: الدفع والإرجاع': ['House rules: payment and returns', 'Règles du métier : paiement et retours'],
+  'راسلنا على واتساب': ['Message us on WhatsApp', 'Écrivez-nous sur WhatsApp'],
+  'إعادة للمراجعة': ['Back to review', 'Remettre en vérification'],
+  'كلمة سر جديدة': ['New password', 'Nouveau mot de passe'],
+  'إيقاف هذا التاجر؟ لن يرى الأسعار ولن يستطيع الطلب.': ['Suspend this trader? They won’t see prices or be able to order.', 'Suspendre ce client ? Il ne verra plus les prix et ne pourra plus commander.'],
+  'إنشاء كلمة سر جديدة لهذا التاجر؟ ستتوقف كلمة السر القديمة.': ['Create a new password for this trader? The old one will stop working.', 'Créer un nouveau mot de passe pour ce client ? L’ancien ne fonctionnera plus.'],
+  'كلمة السر الجديدة لحسابك في إيبلا شوب جملة: {p}': ['Your new Ebla Shop Wholesale password: {p}', 'Votre nouveau mot de passe Ebla Shop Gros : {p}'],
+  'كلمة السر الجديدة:': ['New password:', 'Nouveau mot de passe :'],
+  'أرسلها للتاجر على واتساب، ثم يغيّرها من «حسابي».': ['Send it to the trader on WhatsApp; they can change it in “My account”.', 'Envoyez-le au client sur WhatsApp ; il pourra le changer dans « Mon compte ».'],
+  'أرسل': ['Send', 'Envoyer'],
+  'إدارة إيبلا شوب جملة': ['Ebla Shop Wholesale admin', 'Administration Ebla Shop Gros'],
+  'كلمة السر من 8 إلى 64 حرفًا': ['Password must be 8 to 64 characters', 'Le mot de passe doit comporter 8 à 64 caractères'],
+  'كلمة السر الحالية غير صحيحة': ['Current password is incorrect', 'Mot de passe actuel incorrect'],
+  'قطع': ['pieces', 'pièces'],
+  'لا تبديل ولا إرجاع بعد التأكيد': ['No exchanges or returns after confirmation', 'Ni échange ni retour après confirmation']
 };
 
 /* رسائل فيها أسماء وأرقام: [نمط، إنجليزي، فرنسي]، و$1 $2… تُترجم أيضًا إن كانت كلمات معروفة (مثل الوحدات) */
@@ -257,48 +374,22 @@ window.I18N_PATTERNS = [
   [/^«(.+)» بلا سعر حاليًا، تواصل مع الإدارة$/, '“$1” has no price right now, please contact us', '« $1 » n’a pas de prix pour le moment, contactez-nous']
 ];
 
-/* صفحة الشروط كاملة بالإنجليزية والفرنسية (العربية في app.js) */
-window.TERMS_HTML = {
-  en: wa => `<h1>How we work: ordering, payment and returns</h1>
-    <p>Ebla Shop Wholesale sells wholesale only, to traders and shop owners inside and outside Syria. These terms apply to every order, so please read them before you order.</p>
-    <h2>1. Ordering steps</h2>
-    <ol><li>Choose products and quantities and send the order from your cart.</li>
-      <li>We review the order and send you the <b>final amount</b>, including shipping.</li>
-      <li><b>You confirm the order twice:</b> first with the “I agree” button in “My orders”, then with a confirmation message on WhatsApp.</li>
-      <li>Only after both confirmations do the goods leave the producer for the shipping company.</li></ol>
-    <h2>2. Payment: one method only</h2>
-    <div class="note"><b>Cash on delivery through the shipping company.</b> There are never any credit sales.</div>
-    <ul><li>The producer hands the parcel to the shipping company.</li>
-      <li>The shipping company delivers it to you in your country, inside or outside Syria.</li>
-      <li>You pay the final amount to the shipping company when you receive the parcel, and it transfers the money to us.</li>
-      <li>There is no payment inside the website or the app.</li></ul>
-    <h2>3. Exchanges and returns</h2>
-    <div class="note bad"><b>Once you confirm an order, it cannot be exchanged or returned.</b></div>
-    <p>The only exception: the goods arrive <b>defective</b> or <b>not matching the agreed specifications</b> (item, size, colour, fabric, quantity). Only in that case is the order returned, and <b>Ebla Shop Wholesale pays the full return cost</b>.</p>
-    <p>So please check the product, quantity and amount carefully before you confirm. If you have any question, ask us before confirming.</p>
-    <h2>4. If goods arrive defective or not as specified</h2>
-    <p>Contact us as soon as you receive them${wa ? ` on <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}, and send clear photos of the parcel, the goods and the order number.</p>
-    <h2>5. Prices</h2>
-    <p>Prices are in US dollars and appear once the admin approves your account. The price for traders inside Syria differs from the export price, and the admin sets your account type.</p>`,
-  fr: wa => `<h1>Notre fonctionnement : commande, paiement et retours</h1>
-    <p>Ebla Shop Gros vend uniquement en gros, aux commerçants en Syrie et à l’étranger. Ces conditions s’appliquent à chaque commande : lisez-les avant de commander.</p>
-    <h2>1. Étapes de la commande</h2>
-    <ol><li>Vous choisissez les produits et les quantités, puis envoyez la commande depuis le panier.</li>
-      <li>Nous vérifions la commande et vous envoyons le <b>montant final</b>, transport compris.</li>
-      <li><b>Vous confirmez la commande deux fois :</b> d’abord avec le bouton « J’accepte » dans « Mes commandes », puis par un message de confirmation sur WhatsApp.</li>
-      <li>La marchandise ne quitte le producteur pour le transporteur qu’après ces deux confirmations.</li></ol>
-    <h2>2. Paiement : un seul mode</h2>
-    <div class="note"><b>Paiement à la livraison via la société de transport.</b> Aucune vente à crédit, jamais.</div>
-    <ul><li>Le producteur remet le colis au transporteur.</li>
-      <li>Le transporteur vous le livre dans votre pays, en Syrie ou à l’étranger.</li>
-      <li>Vous payez le montant final au transporteur à la réception du colis, et il nous reverse la somme.</li>
-      <li>Aucun paiement sur le site ou dans l’application.</li></ul>
-    <h2>3. Échanges et retours</h2>
-    <div class="note bad"><b>Une fois la commande confirmée, elle ne peut être ni échangée ni retournée.</b></div>
-    <p>Seule exception : la marchandise arrive <b>défectueuse</b> ou <b>non conforme aux spécifications convenues</b> (article, taille, couleur, matière, quantité). Dans ce cas uniquement, la commande est retournée et <b>Ebla Shop Gros prend en charge la totalité des frais de retour</b>.</p>
-    <p>Vérifiez donc soigneusement le produit, la quantité et le montant avant de confirmer. Pour toute question, contactez-nous avant de confirmer.</p>
-    <h2>4. Marchandise défectueuse ou non conforme</h2>
-    <p>Contactez-nous dès réception${wa ? ` sur <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}, avec des photos nettes du colis, de la marchandise et le numéro de commande.</p>
-    <h2>5. Prix</h2>
-    <p>Les prix sont en dollars américains et s’affichent après validation de votre compte. Le prix pour les clients en Syrie diffère du prix export ; l’administration fixe le type de votre compte.</p>`
+/* أصول الكار (الشروط) بالإنجليزية والفرنسية: نفس القواعد الست الموجودة بالعربية في app.js. {wa} يصبح رابط واتساب */
+window.TERMS = {
+  en: [
+    { h: 'Wholesale only', b: 'For traders and shop owners inside and outside Syria. Prices are in US dollars and appear once the admin approves your account. The admin sets your account type: local or export.' },
+    { h: 'Ordering steps', b: '<ol><li>Choose products and quantities and send the order from your cart.</li><li>We review the order and send you the <b>final amount</b>, including shipping.</li><li><b>You confirm twice:</b> first in the app, then with a message on WhatsApp.</li><li>Only after both confirmations do the goods leave the producer for the shipping company.</li></ol>' },
+    { h: 'Payment: one method only', b: '<p><b>Cash on delivery through the shipping company.</b></p><ul><li>The producer hands the parcel to the shipping company.</li><li>The shipping company delivers it to you, inside or outside Syria.</li><li>You pay the final amount to the shipping company on delivery, and it transfers the money to us.</li><li>No credit sales, ever, and no payment inside the app.</li></ul>' },
+    { h: 'No exchanges or returns after confirmation', red: true, b: 'Unless the goods arrive <b>defective</b> or <b>not matching the agreed specifications</b> (item, size, colour, fabric, quantity). Only then is the order returned, and <b>Ebla Shop Wholesale pays the full return cost</b>.' },
+    { h: 'Check before you confirm', b: 'Check the product, quantity and amount carefully before confirming. If you have any question, ask us before you confirm.' },
+    { h: 'If goods arrive defective or not as specified', b: 'Contact us on {wa} as soon as you receive them, and send clear photos of the parcel, the goods and the order number.' }
+  ],
+  fr: [
+    { h: 'Vente en gros uniquement', b: 'Pour les commerçants et boutiques en Syrie et à l’étranger. Les prix sont en dollars américains et s’affichent après validation de votre compte. L’administration fixe le type de compte : local ou export.' },
+    { h: 'Étapes de la commande', b: '<ol><li>Vous choisissez les produits et les quantités, puis envoyez la commande depuis le panier.</li><li>Nous vérifions la commande et vous envoyons le <b>montant final</b>, transport compris.</li><li><b>Vous confirmez deux fois :</b> d’abord dans l’application, puis par un message sur WhatsApp.</li><li>La marchandise ne quitte le producteur pour le transporteur qu’après ces deux confirmations.</li></ol>' },
+    { h: 'Paiement : un seul mode', b: '<p><b>Paiement à la livraison via la société de transport.</b></p><ul><li>Le producteur remet le colis au transporteur.</li><li>Le transporteur vous le livre, en Syrie ou à l’étranger.</li><li>Vous payez le montant final au transporteur à la livraison, et il nous reverse la somme.</li><li>Aucune vente à crédit, jamais, et aucun paiement dans l’application.</li></ul>' },
+    { h: 'Ni échange ni retour après confirmation', red: true, b: 'Sauf si la marchandise arrive <b>défectueuse</b> ou <b>non conforme aux spécifications convenues</b> (article, taille, couleur, matière, quantité). Dans ce cas uniquement, la commande est retournée et <b>Ebla Shop Gros paie la totalité des frais de retour</b>.' },
+    { h: 'Vérifiez avant de confirmer', b: 'Vérifiez soigneusement le produit, la quantité et le montant avant de confirmer. Pour toute question, demandez-nous avant de confirmer.' },
+    { h: 'Marchandise défectueuse ou non conforme', b: 'Contactez-nous sur {wa} dès réception, avec des photos nettes du colis, de la marchandise et le numéro de commande.' }
+  ]
 };
