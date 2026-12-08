@@ -11,12 +11,13 @@
 </head>
 <body>
 <header class="top">
-  <a href="#/" class="brand"><img src="/icon.svg" alt=""><span><b id="storeName">إيبلا شوب جملة</b><small>بيع بالجملة للتجار فقط</small></span></a>
-  <nav id="nav"></nav>
+  <a href="#/" class="brand"><img src="/icon.svg" alt=""><span><b id="storeName">إيبلا شوب جملة</b><small id="tagline">بيع بالجملة للتجار فقط</small></span></a>
+  <div class="row" style="gap:6px;justify-content:flex-end"><nav id="nav"></nav><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div>
 </header>
 <div id="banner"></div>
 <main id="view"></main>
 <div id="toast" role="status"></div>
+<script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

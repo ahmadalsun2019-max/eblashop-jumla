@@ -69,6 +69,9 @@ async function migrate(){
   await q(`alter table orders add column if not exists terms_accepted_at timestamptz`);
   await q(`alter table orders add column if not exists buyer_confirmed_at timestamptz`);
   await q(`alter table orders add column if not exists whatsapp_confirmed_at timestamptz`);
+  await q(`alter table products add column if not exists brand text not null default ''`);
+  await q(`alter table products add column if not exists i18n jsonb not null default '{}'`);
+  await q(`alter table categories add column if not exists i18n jsonb not null default '{}'`);
   const c = await q('select count(*)::int as n from categories');
   if (!c.rows[0].n){
     await q(`insert into categories (name, fields, sort) values ($1, $2, 1)`, ['ألبسة', JSON.stringify([
@@ -86,7 +89,7 @@ async function migrate(){
 function canSeePrices(u){ return !!u && (u.role === 'admin' || (u.status === 'approved' && (u.tier === 'domestic' || u.tier === 'export'))); }
 function productOut(p, u){
   const out = {
-    id: p.id, category_id: p.category_id, name: p.name, description: p.description, sku: p.sku,
+    id: p.id, category_id: p.category_id, name: p.name, description: p.description, sku: p.sku, brand: p.brand || '', i18n: p.i18n || {},
     unit_label: p.unit_label, pieces_per_unit: p.pieces_per_unit, min_units: p.min_units,
     attrs: p.attrs || {}, images: p.images || [], active: p.active
   };
@@ -175,7 +178,7 @@ app.get('/api/config', h(async (req, res) => {
   res.json(Object.assign({ store_name: 'إيبلا شوب جملة', whatsapp: '', currency: 'USD' }, r.rows[0] ? r.rows[0].value : {}));
 }));
 app.get('/api/categories', h(async (req, res) => {
-  const r = await q('select id, name, fields, sort, active from categories ' + (req.user && req.user.role === 'admin' ? '' : 'where active ') + 'order by sort, id');
+  const r = await q('select id, name, fields, sort, active, i18n from categories ' + (req.user && req.user.role === 'admin' ? '' : 'where active ') + 'order by sort, id');
   res.json(r.rows);
 }));
 app.get('/api/products', h(async (req, res) => {
@@ -183,7 +186,7 @@ app.get('/api/products', h(async (req, res) => {
   const where = [], args = [];
   if (!admin || req.query.all !== '1') where.push('active');
   if (req.query.cat){ args.push(int(req.query.cat, 0, 1e9)); where.push('category_id=$' + args.length); }
-  if (req.query.q){ args.push('%' + str(req.query.q, 60).replace(/[%_\\]/g, '') + '%'); where.push(`(name ilike $${args.length} or sku ilike $${args.length} or description ilike $${args.length})`); }
+  if (req.query.q){ args.push('%' + str(req.query.q, 60).replace(/[%_\\]/g, '') + '%'); where.push(`(name ilike $${args.length} or sku ilike $${args.length} or brand ilike $${args.length} or description ilike $${args.length} or i18n::text ilike $${args.length})`); }
   const r = await q('select * from products ' + (where.length ? 'where ' + where.join(' and ') : '') + ' order by id desc limit 500', args);
   res.json({ prices: canSeePrices(req.user), products: r.rows.map(p => productOut(p, req.user)) });
 }));
@@ -304,23 +307,25 @@ function productIn(b){
   const name = str(b.name, 150); if (!name) throw bad('اسم المنتج مطلوب');
   const attrs = {};
   if (b.attrs && typeof b.attrs === 'object') for (const k of Object.keys(b.attrs).slice(0, 30)) { const v = str(b.attrs[k], 300); if (v) attrs[str(k, 40)] = v; }
+  const tr = {};
+  for (const l of ['en', 'fr']){ const x = (b.i18n || {})[l] || {}; const n = str(x.name, 150), d = str(x.description, 3000); if (n || d) tr[l] = { name: n, description: d }; }
   const images = (Array.isArray(b.images) ? b.images : []).filter(x => /^\/img\/\w{6,40}$/.test(x)).slice(0, 10);
   return [b.category_id ? int(b.category_id, 0, 1e9) : null, name, str(b.description, 3000), str(b.sku, 60),
     str(b.unit_label, 30) || 'سيرية', int(b.pieces_per_unit, 1, 100000), int(b.min_units, 1, 100000),
     b.price_domestic === '' || b.price_domestic == null ? null : money(b.price_domestic),
     b.price_export === '' || b.price_export == null ? null : money(b.price_export),
-    JSON.stringify(attrs), JSON.stringify(images), str(b.supplier_name, 120), str(b.supplier_phone, 40), b.active !== false];
+    JSON.stringify(attrs), JSON.stringify(images), str(b.supplier_name, 120), str(b.supplier_phone, 40), b.active !== false, str(b.brand, 80), JSON.stringify(tr)];
 }
 app.post('/api/admin/products', h(async (req, res) => {
   needAdmin(req);
-  const r = await q(`insert into products (category_id, name, description, sku, unit_label, pieces_per_unit, min_units, price_domestic, price_export, attrs, images, supplier_name, supplier_phone, active)
-    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning id`, productIn(req.body || {}));
+  const r = await q(`insert into products (category_id, name, description, sku, unit_label, pieces_per_unit, min_units, price_domestic, price_export, attrs, images, supplier_name, supplier_phone, active, brand, i18n)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) returning id`, productIn(req.body || {}));
   res.json({ id: r.rows[0].id });
 }));
 app.put('/api/admin/products/:id', h(async (req, res) => {
   needAdmin(req);
   const r = await q(`update products set category_id=$2, name=$3, description=$4, sku=$5, unit_label=$6, pieces_per_unit=$7, min_units=$8,
-    price_domestic=$9, price_export=$10, attrs=$11, images=$12, supplier_name=$13, supplier_phone=$14, active=$15, updated_at=now() where id=$1`,
+    price_domestic=$9, price_export=$10, attrs=$11, images=$12, supplier_name=$13, supplier_phone=$14, active=$15, brand=$16, i18n=$17, updated_at=now() where id=$1`,
     [int(req.params.id, 0, 1e9)].concat(productIn(req.body || {})));
   if (!r.rowCount) throw new HttpError(404, 'المنتج غير موجود');
   res.json({ ok: true });
@@ -331,18 +336,19 @@ app.delete('/api/admin/products/:id', h(async (req, res) => {
   res.json({ ok: true });
 }));
 
+function catI18n(b){ const x = b.i18n || {}, o = {}; for (const l of ['en', 'fr']) if (str(x[l], 60)) o[l] = str(x[l], 60); return JSON.stringify(o); }
 app.post('/api/admin/categories', h(async (req, res) => {
   needAdmin(req);
   const b = req.body || {}, name = str(b.name, 60); if (!name) throw bad('اسم القسم مطلوب');
   const fields = (Array.isArray(b.fields) ? b.fields : []).map(f => ({ key: str(f.key || f.label, 40).replace(/\s+/g, '_'), label: str(f.label, 60) })).filter(f => f.key && f.label).slice(0, 20);
-  const r = await q('insert into categories (name, fields, sort) values ($1,$2,$3) returning id', [name, JSON.stringify(fields), int(b.sort, 0, 1000)]);
+  const r = await q('insert into categories (name, fields, sort, i18n) values ($1,$2,$3,$4) returning id', [name, JSON.stringify(fields), int(b.sort, 0, 1000), catI18n(b)]);
   res.json({ id: r.rows[0].id });
 }));
 app.put('/api/admin/categories/:id', h(async (req, res) => {
   needAdmin(req);
   const b = req.body || {}, name = str(b.name, 60); if (!name) throw bad('اسم القسم مطلوب');
   const fields = (Array.isArray(b.fields) ? b.fields : []).map(f => ({ key: str(f.key || f.label, 40).replace(/\s+/g, '_'), label: str(f.label, 60) })).filter(f => f.key && f.label).slice(0, 20);
-  await q('update categories set name=$2, fields=$3, sort=$4, active=$5 where id=$1', [int(req.params.id, 0, 1e9), name, JSON.stringify(fields), int(b.sort, 0, 1000), b.active !== false]);
+  await q('update categories set name=$2, fields=$3, sort=$4, active=$5, i18n=$6 where id=$1', [int(req.params.id, 0, 1e9), name, JSON.stringify(fields), int(b.sort, 0, 1000), b.active !== false, catI18n(b)]);
   res.json({ ok: true });
 }));
 

@@ -79,3 +79,7 @@ table.attrs td:first-child{color:var(--muted);width:40%}
 .hero h1{margin:0 0 6px;font-size:20px}
 .hero p{margin:0 0 10px;opacity:.9}
 @media (max-width:720px){.brand b{font-size:15px;white-space:nowrap}.brand img{width:32px;height:32px}#nav{gap:4px}.detail,.two{grid-template-columns:1fr}.brand small{display:none}#nav a{padding:5px 8px;font-size:13px}}
+#lang{width:auto;padding:5px 6px;border-radius:8px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+#lang option{color:#000}
+.card .mk{color:#8a6d1f;font-size:12px}
+.detail .mk{color:#8a6d1f;margin-bottom:4px}
