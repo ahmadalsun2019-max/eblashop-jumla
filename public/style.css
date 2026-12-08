@@ -78,4 +78,4 @@ table.attrs td:first-child{color:var(--muted);width:40%}
 .hero{background:linear-gradient(135deg,#0f3d3e,#1d5b5c);color:#fff;border-radius:var(--r);padding:18px;margin-bottom:14px}
 .hero h1{margin:0 0 6px;font-size:20px}
 .hero p{margin:0 0 10px;opacity:.9}
-@media (max-width:720px){.detail,.two{grid-template-columns:1fr}.brand small{display:none}#nav a{padding:5px 8px;font-size:13px}}
+@media (max-width:720px){.brand b{font-size:15px;white-space:nowrap}.brand img{width:32px;height:32px}#nav{gap:4px}.detail,.two{grid-template-columns:1fr}.brand small{display:none}#nav a{padding:5px 8px;font-size:13px}}

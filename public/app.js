@@ -8,6 +8,7 @@ const date = d => new Date(d).toLocaleDateString('ar-SY-u-nu-latn', { year: 'num
 const TIER = { domestic: 'تاجر محلي (داخل سوريا)', export: 'تاجر تصدير (خارج سوريا)' };
 const USTATUS = { pending: ['قيد المراجعة', 'warn'], approved: ['معتمد', 'ok'], rejected: ['مرفوض', 'bad'], suspended: ['موقوف', 'bad'] };
 const OSTATUS = { new: ['جديد', 'warn'], quoted: ['أُرسل عرض السعر', 'warn'], confirmed: ['مؤكد', 'ok'], shipped: ['تم الشحن', 'ok'], delivered: ['تم التسليم', 'ok'], cancelled: ['ملغي', 'bad'] };
+const PAY = 'الدفع عند الاستلام فقط: شركة الشحن تسلّمك الطرد وتستلم منك المبلغ مباشرة. لا يوجد بيع بالآجل.';
 const COUNTRIES = ['سوريا', 'العراق', 'الأردن', 'لبنان', 'السعودية', 'الإمارات', 'الكويت', 'قطر', 'البحرين', 'عُمان', 'مصر', 'ليبيا', 'تونس', 'الجزائر', 'المغرب', 'السودان', 'اليمن', 'فلسطين', 'تركيا', 'أخرى'];
 
 function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2800); }
@@ -56,7 +57,7 @@ async function catalog(params){
   const cat = params.get('cat') || '', qs = params.get('q') || '';
   view('<div class="empty">جارٍ التحميل…</div>');
   const d = await api('/api/products?' + new URLSearchParams({ cat, q: qs }));
-  const hero = !S.user ? `<div class="hero"><h1>منتجات سورية بسعر الجملة</h1><p>للتجار وأصحاب المحلات داخل سوريا وفي كل الدول العربية. الأسعار تظهر بعد تسجيل حسابك وموافقة الإدارة عليه.</p><a class="btn gold" href="#/register">سجّل كتاجر</a> <a class="btn light" href="#/login">لدي حساب</a></div>` : '';
+  const hero = !S.user ? `<div class="hero"><h1>منتجات سورية بسعر الجملة</h1><p>للتجار وأصحاب المحلات داخل سوريا وفي كل الدول العربية. الأسعار تظهر بعد تسجيل حسابك وموافقة الإدارة عليه. الدفع عند الاستلام عبر شركة الشحن.</p><a class="btn gold" href="#/register">سجّل كتاجر</a> <a class="btn light" href="#/login">لدي حساب</a></div>` : '';
   view(`${hero}
     <form class="row" id="sf" style="margin-bottom:10px"><input class="grow" name="q" placeholder="ابحث عن منتج أو رمز…" value="${esc(qs)}"><button class="btn">بحث</button></form>
     <div class="chips" style="margin-bottom:12px"><a class="chip ${cat ? '' : 'on'}" href="#/">الكل</a>${S.cats.map(c => `<a class="chip ${String(c.id) === cat ? 'on' : ''}" href="#/?cat=${c.id}">${esc(c.name)}</a>`).join('')}</div>
@@ -78,7 +79,7 @@ async function product(id){
       <div class="thumbs">${p.images.map(u => `<img src="${esc(u)}" alt="" data-u="${esc(u)}">`).join('')}</div></div>
     <div><h1>${esc(p.name)}</h1>${p.sku ? `<div class="small muted">رمز المنتج: ${esc(p.sku)}</div>` : ''}
       <div style="margin:10px 0">${priceBox(p, d.prices)}</div>
-      <table class="attrs"><tr><td>وحدة البيع</td><td>${unitText(p)}</td></tr><tr><td>أقل كمية للطلب</td><td>${p.min_units} ${esc(p.unit_label)}</td></tr>${rows}</table>
+      <table class="attrs"><tr><td>وحدة البيع</td><td>${unitText(p)}</td></tr><tr><td>أقل كمية للطلب</td><td>${p.min_units} ${esc(p.unit_label)}</td></tr>${rows}<tr><td>الدفع</td><td>عند الاستلام عبر شركة الشحن (لا بيع بالآجل)</td></tr></table>
       ${p.description ? `<p style="white-space:pre-line">${esc(p.description)}</p>` : ''}
       ${canBuy ? `<label>الكمية (${esc(p.unit_label)})</label><div class="qty"><button id="qm">−</button><input id="qv" inputmode="numeric" value="${p.min_units}"><button id="qp">+</button></div>
         <label>ملاحظة على الطلب (لون، مقاس… اختياري)</label><input id="qo" maxlength="200">
@@ -110,7 +111,8 @@ function cart(){
       <div class="grow"><b>${esc(l.name)}</b><div class="small muted">${l.qty} ${esc(l.unit_label)} × ${usd(l.price)}${l.options ? ' · ' + esc(l.options) : ''}</div></div>
       <div><b>${usd(l.qty * l.price)}</b><br><button class="btn light sm" data-rm="${i}">حذف</button></div></div>`).join('')}</div>
     <div class="box" style="margin-top:12px"><div class="row"><span class="grow">المجموع</span><span class="total">${usd(total)}</span></div>
-    ${exp ? '<p class="small muted">أنت تاجر تصدير: سيصل طلبك كطلب عرض سعر. نراجعه ونرسل لك السعر النهائي مع الشحن وطريقة الدفع قبل التنفيذ.</p>' : '<p class="small muted">الدفع والتوصيل يتم الاتفاق عليهما مع الإدارة بعد تأكيد الطلب.</p>'}
+    ${exp ? '<p class="small muted">أنت تاجر تصدير: سيصل طلبك كطلب عرض سعر. نراجعه ونرسل لك السعر النهائي مع أجرة الشحن قبل التنفيذ.</p>' : '<p class="small muted">نؤكد الطلب معك ثم نرسله مع شركة الشحن.</p>'}
+    <p class="note small">${PAY}</p>
     <label>ملاحظات (عنوان التسليم، موعد، تفاصيل…)</label><textarea id="note" maxlength="1000"></textarea>
     <p><button class="btn gold" id="send" ${approved() ? '' : 'disabled'}>${exp ? 'أرسل طلب عرض السعر' : 'أرسل الطلب'}</button></p></div>`);
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.cart.splice(+b.dataset.rm, 1); saveCart(); cart(); });
@@ -129,9 +131,9 @@ function orderCard(o, admin){
     <table class="attrs">${o.items.map(i => `<tr><td>${esc(i.name)}${i.options ? ' · ' + esc(i.options) : ''}</td><td>${i.qty} ${esc(i.unit_label)} × ${usd(i.price)} = <b>${usd(i.line)}</b></td></tr>`).join('')}</table>
     <div class="row"><span class="grow">المجموع${o.kind === 'quote' ? ' (قبل الشحن)' : ''}</span><b>${usd(o.total)}</b></div>
     ${o.final_total != null ? `<div class="row"><span class="grow">السعر النهائي المعتمد</span><b class="price">${usd(o.final_total)}</b></div>` : ''}
-    ${o.note ? `<p class="small">ملاحظة التاجر: ${esc(o.note)}</p>` : ''}${o.admin_note && !admin ? `<p class="small note ok">من الإدارة: ${esc(o.admin_note)}</p>` : ''}
+    ${!admin ? `<p class="small muted">الدفع عند الاستلام لشركة الشحن.</p>` : ''}${o.note ? `<p class="small">ملاحظة التاجر: ${esc(o.note)}</p>` : ''}${o.admin_note && !admin ? `<p class="small note ok">من الإدارة: ${esc(o.admin_note)}</p>` : ''}
     ${admin ? `<div class="two"><div><label>الحالة</label><select data-st="${o.id}">${Object.keys(OSTATUS).map(k => `<option value="${k}" ${k === o.status ? 'selected' : ''}>${OSTATUS[k][0]}</option>`).join('')}</select></div>
-      <div><label>السعر النهائي $ (مع الشحن إن وجد)</label><input data-fin="${o.id}" inputmode="decimal" value="${o.final_total == null ? '' : o.final_total}"></div></div>
+      <div><label>المبلغ النهائي $ الذي تحصّله شركة الشحن</label><input data-fin="${o.id}" inputmode="decimal" value="${o.final_total == null ? '' : o.final_total}"></div></div>
       <label>رسالة للتاجر</label><input data-an="${o.id}" value="${esc(o.admin_note)}"><p><button class="btn sm" data-save="${o.id}">حفظ</button></p>` : ''}</div>`;
 }
 async function orders(){
@@ -152,7 +154,7 @@ function login(){
   };
 }
 function register(){
-  view(`<form class="form" id="f"><h1>تسجيل تاجر جديد</h1><p class="small muted">البيع بالجملة فقط. بعد التسجيل تراجع الإدارة حسابك وتحدد نوعه (محلي أو تصدير)، ثم تظهر لك الأسعار.</p>
+  view(`<form class="form" id="f"><h1>تسجيل تاجر جديد</h1><p class="small muted">البيع بالجملة فقط، والدفع عند الاستلام عبر شركة الشحن (لا بيع بالآجل). بعد التسجيل تراجع الإدارة حسابك وتحدد نوعه (محلي أو تصدير)، ثم تظهر لك الأسعار.</p>
     <label>الاسم الكامل</label><input name="name" required maxlength="80">
     <label>اسم المحل أو الشركة</label><input name="business" required maxlength="120">
     <label>نوع النشاط (محل ألبسة، موزّع، مستورد…)</label><input name="activity" maxlength="300">
