@@ -1,0 +1,27 @@
+name: Build Android APK
+
+# يدوي: من تبويب Actions ← Build Android APK ← Run workflow. الملف يظهر أسفل صفحة التشغيل.
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Build APK (opens https://jumla.eblashop.com)
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "eblashop-jumla-${{ github.run_number }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eblashop-jumla-apk-${{ github.run_number }}
+          path: eblashop-jumla-*.apk
+          retention-days: 14

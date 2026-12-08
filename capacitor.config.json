@@ -1,0 +1,13 @@
+{
+  "appId": "com.eblashop.jumla",
+  "appName": "إيبلا شوب جملة",
+  "webDir": "app-shell",
+  "android": { "allowMixedContent": false },
+  "server": {
+    "url": "https://jumla.eblashop.com",
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": ["jumla.eblashop.com"],
+    "errorPath": "offline.html"
+  }
+}

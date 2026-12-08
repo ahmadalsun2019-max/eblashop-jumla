@@ -1,0 +1,10 @@
+{
+  "name": "eblashop-jumla-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "إيبلا شوب جملة: خادم متجر الجملة",
+  "main": "index.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node index.js", "test": "node test.js" },
+  "dependencies": { "express": "^5.3.0", "pg": "^8.23.1" }
+}

@@ -1,0 +1,64 @@
+name: Deploy wholesale to server
+
+# يعمل يدويًا فقط (من تبويب Actions ← Deploy wholesale to server ← Run workflow)
+# حتى لا يصل أي تعديل إلى الخادم دون قرار من صاحب المشروع.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-jumla
+  cancel-in-progress: false
+
+env:
+  SUBDOMAIN: ${{ vars.SUBDOMAIN || 'jumla.eblashop.com' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: ci }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        env:
+          IP: ${{ secrets.SERVER_IP }}
+          SK: ${{ secrets.SERVER_SSH_KEY }}
+          AP: ${{ secrets.ADMIN_PASSWORD }}
+          PH: ${{ secrets.ADMIN_PHONE }}
+        run: |
+          [ -n "$IP" ] || { echo "::error::Add the SERVER_IP secret (same value as in the Ebla Shop repo)"; exit 1; }
+          [ -n "$SK" ] || { echo "::error::Add the SERVER_SSH_KEY secret (same key as in the Ebla Shop repo)"; exit 1; }
+          [ -n "$PH" ] || { echo "::error::Add ADMIN_PHONE (the wholesale admin's phone, with country code)"; exit 1; }
+          printf '%s' "$AP" | grep -Eq '^[A-Za-z0-9._@-]{8,64}$' || { echo "::error::ADMIN_PASSWORD: 8 to 64 characters, English letters, digits and . _ @ - only"; exit 1; }
+
+      - name: Run tests against a throwaway database
+        env:
+          DATABASE_URL: postgres://postgres:ci@127.0.0.1:5432/postgres
+          ADMIN_PHONE: '+963900000000'
+          ADMIN_PASSWORD: ci-pass-123
+        run: cd server && npm install --no-audit --no-fund && node test.js && rm -rf node_modules
+
+      - name: Copy files and set up the wholesale service
+        env:
+          IP: ${{ secrets.SERVER_IP }}
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          ADMIN_PHONE: ${{ secrets.ADMIN_PHONE }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          EMAIL: ${{ secrets.CERT_EMAIL }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          SSHO="ssh -i $HOME/.ssh/id -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+          $SSHO root@"$IP" "mkdir -p /opt/eblashop-jumla"
+          rsync -az --delete -e "$SSHO" --exclude node_modules server/ root@"$IP":/opt/eblashop-jumla/server/
+          rsync -az --delete -e "$SSHO" public/ root@"$IP":/opt/eblashop-jumla/public/
+          rsync -az --delete -e "$SSHO" deploy/ root@"$IP":/opt/eblashop-jumla/deploy/
+          $SSHO root@"$IP" "bash /opt/eblashop-jumla/deploy/setup.sh '$SUBDOMAIN' '$EMAIL' '$ADMIN_PHONE' '$ADMIN_PASSWORD' && bash /opt/eblashop-jumla/deploy/deploy.sh"
+          # تأكد أن متجر التجزئة ما زال يعمل
+          $SSHO root@"$IP" "curl -fsS http://127.0.0.1:10000/healthz >/dev/null && echo 'retail still up' || echo '::warning::retail health check did not answer'"
+          rm -f ~/.ssh/id

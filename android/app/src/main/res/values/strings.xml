@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">إيبلا شوب جملة</string>
+    <string name="title_activity_main">إيبلا شوب جملة</string>
+    <string name="package_name">com.eblashop.jumla</string>
+    <string name="custom_url_scheme">com.eblashop.jumla</string>
+</resources>
