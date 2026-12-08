@@ -5,6 +5,9 @@ name: Build demo APK (no server)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -37,3 +40,9 @@ jobs:
           name: eblashop-jumla-demo-apk-${{ github.run_number }}
           path: eblashop-jumla-demo-*.apk
           retention-days: 30
+      # رابط ثابت يفتحه الموبايل مباشرة: Releases ← آخر نسخة ← eblashop-jumla-demo.apk
+      - name: Publish as a release (direct download link for phones)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp "eblashop-jumla-demo-${{ github.run_number }}.apk" eblashop-jumla-demo.apk
+          gh release create "demo-${{ github.run_number }}" eblashop-jumla-demo.apk --title "نسخة تجريبية ${{ github.run_number }}" --notes "نسخة تجريبية للعرض فقط: تعمل بدون سيرفر وبدون إنترنت، ببيانات وصور توضيحية." --latest
