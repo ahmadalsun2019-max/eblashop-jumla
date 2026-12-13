@@ -125,7 +125,7 @@ function welcome(){
   w.innerHTML = `<div class="top"><div class="langs">${LANGS.map(l => `<button data-l="${l}" class="${l === L ? 'on' : ''}">${{ ar: 'عربي', en: 'English', fr: 'Français' }[l]}</button>`).join('')}</div>
       <div class="brandrow"><img src="/img/logo-192.png" alt="" width="96" height="96"><div><h1>${t('إيبلا شوب')}</h1><span class="tag">${t('جملة')}</span></div></div>
       <p class="lead">${t('منتجات سورية بسعر الجملة، للتجار داخل سوريا وخارجها.')}</p></div>
-    <div class="stage"><span class="circ"></span><img class="fig" src="/img/sheikh-st.webp" alt="${t('شيخ الكار')}">
+    <div class="stage"><span class="arch3d"><img src="/img/sheikh3d-welcome.webp" alt="${t('شيخ الكار')}"></span>
       <div class="bub"><small>${t('شيخ الكار')}</small>${t('أهلين وسهلين! هون بتلاقي بضاعة سورية بسعر الجملة. سجّل كتاجر، وبس نعتمد حسابك بتبين لك الأسعار.')}</div></div>
     <div class="bot"><div class="feat"><div><span>${ic('lock')}</span>${t('الأسعار للتجار المعتمدين')}</div><div><span>${ic('truck')}</span>${t('الدفع عند الاستلام')}</div><div><span>${ic('shield')}</span>${t('تأكيد مرتين قبل الشحن')}</div></div>
       <a class="btn" href="#/register" data-close>${t('سجّل كتاجر')}</a><button class="btn gh" data-close>${t('تصفّح الكتالوج')}</button>
@@ -239,7 +239,7 @@ function cart(){
   if (isAdmin()) return go('#/admin');
   chrome({ key: '/cart', title: t('السلة') });
   if (!S.cart.length) return view(`<div class="narrow card pad" style="text-align:center">
-      <div class="stage"><span class="circ"></span><img class="fig" src="/img/sheikh.webp" alt="${t('شيخ الكار')}" style="height:240px"><div class="bub" style="text-align:start"><small>${t('شيخ الكار')}</small><b>${t('سلّتك فارغة')}</b><br>${t('أضف سيريات من الكتالوج، وأنا بستناك هون.')}</div></div>
+      <div class="stage"><span class="arch3d sm"><img src="/img/sheikh3d-cart.webp" alt="${t('شيخ الكار')}"></span><div class="bub" style="text-align:start"><small>${t('شيخ الكار')}</small><b>${t('سلّتك فارغة')}</b><br>${t('أضف سيريات من الكتالوج، وأنا بستناك هون.')}</div></div>
       <a class="btn blk" href="#/" style="margin-top:14px">${t('تصفّح الكتالوج')}</a><a class="back" href="#/orders" style="margin-top:12px">${t('طلباتي السابقة')}</a></div>`);
   const exp = S.user.tier === 'export', ok = approved();
   const total = S.cart.reduce((s, l) => s + l.qty * (l.price || 0), 0);
@@ -394,7 +394,7 @@ function account(){
     const pending = u.status === 'pending';
     chrome({ key: '/account', title: t('حالة حسابك'), extra: pending ? progBar(1) : '' });
     view(`<div class="narrow card pad">
-      <div class="stage"><span class="circ"></span><img class="fig" src="/img/sheikh.webp" alt="${t('شيخ الكار')}" style="height:250px">
+      <div class="stage"><span class="arch3d sm"><img src="/img/sheikh3d-pending.webp" alt="${t('شيخ الكار')}"></span>
         <div class="bub"><small>${t('شيخ الكار')}</small>${pending ? `<b>${t('وصلنا طلبك يا {n}', { n: esc(u.name.split(' ')[0]) })}</b><br>${t('الإدارة عم تراجع بياناتك. بس ينختم حسابك «معتمد» بتبين لك الأسعار.')}` : u.status === 'rejected' ? t('لم تتم الموافقة على حسابك. راسلنا لنعرف السبب.') : t('حسابك موقوف حاليًا.')}</div></div>
       <div style="display:flex;align-items:center;gap:12px;margin-top:12px"><h2 style="margin:0;flex:1" dir="auto">${esc(u.business)}<br><small class="muted" style="font-weight:500">${esc(u.name)}</small></h2>${stamp(us[0], us[1], us[2])}</div>
       ${pending ? `<div class="steps" style="margin-top:14px"><div class="done"><b>${ic('check')}</b>${t('أرسلت بياناتك')}</div><div class="cur"><b>2</b>${t('الإدارة تراجعها وتحدد نوع حسابك')}</div><div><b>3</b>${t('تظهر لك أسعار قائمتك')}</div></div>` : ''}

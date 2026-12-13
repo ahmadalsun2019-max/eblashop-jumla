@@ -235,7 +235,12 @@ main>.plist:first-child,main>.join+.plist{margin:0 0 12px}
 .stage>*{position:relative;z-index:1}
 .stage .circ{position:absolute}
 .stage .bub{align-self:flex-start;margin-top:10px}
-.shk{width:52px;height:52px;border-radius:50%;background:var(--mint) url(/img/sheikh-bust.webp) 50% 18%/106% auto no-repeat;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold);flex:none}
+/* 3D شيخ الكار in a Syrian arch frame */
+.stage .arch3d{flex:none;width:min(230px,44vw);aspect-ratio:4/5;border-radius:999px 999px 18px 18px;overflow:hidden;border:4px solid var(--gold);box-shadow:0 14px 30px rgba(8,40,38,.22);position:relative;background:var(--mint)}
+.stage .arch3d::after{content:"";position:absolute;inset:5px;border-radius:999px 999px 13px 13px;border:1.5px solid rgba(255,248,236,.7);pointer-events:none}
+.stage .arch3d img{width:100%;height:100%;object-fit:cover;display:block}
+.stage .arch3d.sm{width:min(180px,40vw)}
+.shk{width:52px;height:52px;border-radius:50%;background:var(--mint) url(/img/sheikh3d-bust.webp) 50% 30%/cover no-repeat;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold);flex:none}
 .mhero{background:linear-gradient(160deg,#137E77,#0A4644);border-radius:26px;padding:16px;display:flex;gap:14px;align-items:center;color:#fff}
 .mhero .shk{width:84px;height:84px}
 .mhero small{color:#CFE5E1;font-size:12px}
@@ -255,6 +260,7 @@ main>.plist:first-child,main>.join+.plist{margin:0 0 12px}
 .welcome .lead{color:#E4F2EF;font-size:15px;margin:14px 0 0}
 .welcome .stage{flex:1;min-height:240px;max-width:560px;margin:0 auto;width:100%;padding:10px 14px 0}
 .welcome .stage .fig{height:min(40vh,330px)}
+.welcome .stage .arch3d{width:auto;height:min(32vh,280px)}
 .welcome .bot{background:var(--ivory);color:var(--ink);border-radius:28px 28px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;width:100%}
 .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.4}
 .feat span{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:var(--mint);color:var(--teal);margin:0 auto 6px}
