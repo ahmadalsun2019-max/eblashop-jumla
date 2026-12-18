@@ -199,6 +199,8 @@ async function notify(text){
 }
 
 /* ---------- visibility ---------- */
+/* حالة التاجر (الجملة): تحدد هل تصله الأسعار، وأي سعر (محلي أو تصدير) */
+const trOf = me => me && me.role === 'cust' && F ? F.trOf(me) : null;
 async function visible(me, dev, since){
   const role = me ? (me.role === 'cust' ? 'customer' : me.role) : 'customer';
   const staffy = role === 'owner' || role === 'staff';
@@ -211,7 +213,7 @@ async function visible(me, dev, since){
   const products = await listDocs('products', since);
   const sups = await kv('sups');
   if (role === 'supplier') add('products', products, r => r.data.sup === me.sup ? r.data : null);
-  else { const trOn = !!((((await kv('set')).ship || {}).tr || {}).on); add('products', products, r => L.productFor(role, r.data, { orig: trOn })); }
+  else { const trOn = !!((((await kv('set')).ship || {}).tr || {}).on), tr = trOf(me); add('products', products, r => L.productFor(role, r.data, { orig: trOn, tr })); }
   const kvRows = await listDocs('kv', since);
   let setRow = null;
   kvRows.forEach(r => {
@@ -321,9 +323,11 @@ app.get('/api/boot', wrap(async (req, res) => {
   res.json({ now: lastTs, me: publicUser(me), docs: await visible(me, req.dev, 0) });
 }));
 app.get('/api/pull', wrap(async (req, res) => {
-  const me = await auth(req), since = Number(req.query.since) || 0;
+  const me = await auth(req); let since = Number(req.query.since) || 0;
   const now = lastTs;
-  res.json({ now, me: publicUser(me), docs: await visible(me, req.dev, since) });
+  /* تغيّرت حالة التاجر (موافقة أو إيقاف) بعد آخر سحب: نرسل كل المنتجات من جديد بالأسعار الصحيحة له */
+  const tr = trOf(me); if (tr && tr.at && tr.at >= since) since = 0;
+  res.json({ now, me: publicUser(me), docs: await visible(me, req.dev, since), full: !since || undefined });
 }));
 
 /* login / invites */
@@ -476,6 +480,11 @@ app.post('/api/orders', wrap(async (req, res) => {
       }
     }
     if (throttled('order:' + (req.dev || me.phone)) || ipFlood(req, 'order', 60)) return { err: 'طلبات كثيرة في وقت قصير، انتظر قليلًا', code: 429 };
+    /* الجملة: الطلب للتجار المعتمدين فقط */
+    const tr = trOf(me);
+    if (!me || me.role !== 'cust') return { err: 'سجّل الدخول بحساب تاجر لتطلب', code: 401 };
+    if (tr.st !== 'ok') return { err: tr.st === 'pending' ? 'حسابك بانتظار موافقة الإدارة. تصلك رسالة حين تتم الموافقة' : 'حسابك متوقف عن الطلب. راسلنا عبر واتساب', code: 403 };
+    req.body = Object.assign({}, req.body || {}, { _kind: tr.kind, pay: 'cod', coupon: '', usePts: 0, pw: '' });
     const set = await kv('set'), stock = await kv('stock');
     const prods = Object.fromEntries((await listDocs('products')).map(r => [r.id, r.data]));
     const made = L.buildOrder(req.body || {}, prods, stock, set);
@@ -484,6 +493,7 @@ app.post('/api/orders', wrap(async (req, res) => {
     o.shot = safeImg(await liftImages(o.shot));
     const fin = await F.finalizeOrder(o, req.body || {}, me, set, prods);
     if (fin.error) return { err: fin.error };
+    o.kind = tr.kind; o.shop = me.shop || ''; o.conf = true; o.status = 'dep'; o.ts = { dep: o.placed };
     o.no = 'JM-' + await nextNum('order', 1001);
     await putDoc('orders', o.no, o, req.dev || ('staff:' + me.phone));
     if (key) await putDoc('idem', key, { no: o.no, dev: req.dev || '', at: Date.now() });
@@ -506,6 +516,7 @@ app.post('/api/orders/:no/deliver', wrap(async (req, res) => {
   const dev = o._dev;
   const due = Math.max(0, o.total - (o.dep || 0)), trk = String(req.body.trk || '').replace(/[<>&"']/g, '').trim().slice(0, 80);
   if (trk) o.trk = trk;
+  /* المبلغ بالسنت (عملة التطبيق الداخلية)، والواجهة تعرضه بالدولار */
   o.payRec = due ? { m: 'cash', cur: 'ل.س', amt: String(Math.round(due)), by: 'ship', who: me.name } : { m: '', by: 'ship', who: me.name };
   o.status = 'done'; o.ts = o.ts || {}; o.ts.done = Date.now(); o.delivered = o.ts.done;
   await putDoc('orders', o.no, o, dev);
@@ -526,8 +537,8 @@ app.post('/api/orders-remit', wrap(async (req, res) => {
     await putDoc('orders', o.no, o, dev); done.push(o.no); sum += Math.max(0, o.total - (o.dep || 0));
   }
   if (done.length){
-    await audit(me, 'سجّل وصول حوالة شركة الشحن', '', done.length + ' طلب · ' + Math.round(sum).toLocaleString('en-US') + ' ل.س');
-    await notify('وصلت حوالة شركة الشحن: ' + done.length + ' طلب · ' + Math.round(sum).toLocaleString('en-US') + ' ل.س');
+    await audit(me, 'سجّل وصول حوالة شركة الشحن', '', done.length + ' طلب · ' + L.usdT(sum));
+    await notify('وصلت حوالة شركة الشحن: ' + done.length + ' طلب · ' + L.usdT(sum));
   }
   res.json({ nos: done, at: now });
 }));
@@ -613,7 +624,7 @@ app.post('/api/sync', wrap(async (req, res) => {
       let data = now;
       if (coll === 'orders') data = L.orderFor(role, me, req.dev, { id, data: now, dev }, null);
       else if (coll === 'kv' && id === 'set') data = await publicSet(role, me, now, null);
-      else if (coll === 'products') data = L.productFor(role, now, { orig: !!((((await kv('set')).ship || {}).tr || {}).on) });
+      else if (coll === 'products') data = L.productFor(role, now, { orig: !!((((await kv('set')).ship || {}).tr || {}).on), tr: trOf(me) });
       if (data !== null) out.push({ coll, id, data, deleted: del, rejected: !result.write });
     }
   }
@@ -676,10 +687,9 @@ app.get('/p/:code', wrap(async (req, res) => {
   const r = await q("select id, data from docs where coll='products' and not deleted and (upper(data->>'pub') = upper($1) or id = $1) limit 1", [code]);
   const p = r.rows[0] && !r.rows[0].data.hid && !r.rows[0].data.gone ? r.rows[0].data : null;
   if (!p) return sendPage(res, { t: 'إيبلا شوب · Ebla Shop', d: 'هذا المنتج غير متوفر حاليًا. تصفّح باقي منتجات إيبلا شوب.', img: SITE_URL + '/pwa/og.jpg', url: SITE_URL + '/', noindex: true, status: 404 });
-  const set = await kv('set'), rate = Number(set.rate) > 0 ? Number(set.rate) : 115;
-  const price = Math.round(p.ps ? p.ps : L.syp(p.p, rate)).toLocaleString('en-US') + ' ل.س';
-  const desc = (price + ' · ' + String(p.d || '').replace(/\s+/g, ' ').trim()).slice(0, 180) || price;
-  sendPage(res, { t: String(p.n).slice(0, 90) + ' · إيبلا شوب', d: desc, img: absUrl((p.imgs || [])[0]), url: SITE_URL + '/p/' + encodeURIComponent(p.pub || r.rows[0].id), product: true });
+  /* الجملة: لا سعر في معاينة الرابط، فالأسعار للتجار المعتمدين فقط */
+  const desc = ('بالجملة للتجار · ' + String(p.d || '').replace(/\s+/g, ' ').trim()).slice(0, 180);
+  sendPage(res, { t: String(p.n).slice(0, 90) + ' · إيبلا شوب جملة', d: desc, img: absUrl((p.imgs || [])[0]), url: SITE_URL + '/p/' + encodeURIComponent(p.pub || r.rows[0].id), product: true });
 }));
 app.get('/o/:no', (req, res) => sendPage(res, { t: 'طلبك في إيبلا شوب', d: 'افتح الرابط على الجهاز الذي طلبت منه، أو سجّل الدخول لترى طلبك.', img: SITE_URL + '/pwa/og.jpg', url: SITE_URL + '/', noindex: true }));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /o/\nSitemap: ' + SITE_URL + '/sitemap.xml\n'));

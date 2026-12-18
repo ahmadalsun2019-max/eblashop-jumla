@@ -2013,7 +2013,7 @@ function botReply(text, ctx){
 const $ = function(s, r){ return (r || document).querySelector(s); };
 const $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 const view = $('#view'), bottom = $('#bottom'), layer = $('#layer'), toastEl = $('#toast'), screenEl = $('#screen');
-const SITE = 'https://eblashop.com';
+const SITE = 'https://jumla.eblashop.com';
 const K = SERVER ? 'sqs_' : EMPTY ? 'sqe_' : 'sq2_';
 const F = {prod:['منتج واحد', 'منتجان', 'منتجات', 'منتجًا'], piece:['قطعة واحدة', 'قطعتان', 'قطع', 'قطعة'], order:['طلب واحد', 'طلبان', 'طلبات', 'طلبًا'],
   res:['نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة'], msg:['رسالة واحدة', 'رسالتان', 'رسائل', 'رسالة'], cat:['قسم واحد', 'قسمان', 'أقسام', 'قسمًا'],
@@ -3070,7 +3070,7 @@ function vAccount0(){
     /* «بطاقة إيبلا شوب · قريباً»: نزلت إلى آخر الصفحة (طلب صاحب المشروع 17 كانون الأول 2026) حتى لا تأخذ مكان الطلبات والإعدادات */
     + '<div class="scard atend"><div class="r1">' + logo(36) + '<b>بطاقة إيبلا شوب</b><span class="badge bd-acc">قريباً</span></div><p>اشحن رصيدك واشترِ دون نقود… وأهدِها لأهلك.</p><div class="num">•••• •••• •••• 2027</div></div>'
     + '<div class="pad" style="margin-top:10px"><button class="btn ' + (S.cardN ? 'ghost' : 'line') + '" style="width:100%" data-act="cardN" aria-pressed="' + S.cardN + '">' + (S.cardN ? ic('check', 20, 2.4) + 'سنُعلمك عند إطلاق البطاقة' : ic('bell', 20) + 'أعلمني عند إطلاق البطاقة') + '</button></div>'
-    + '<p class="demo-note">إيبلا شوب · فحصها شيخ الكار… ووصلت لباب الدار · eblashop.com</p><div style="height:20px"></div>';
+    + '<p class="demo-note">إيبلا شوب · فحصها شيخ الكار… ووصلت لباب الدار · jumla.eblashop.com</p><div style="height:20px"></div>';
   return {html:h, bottom:nav('account')};
 }
 function vAbout0(){

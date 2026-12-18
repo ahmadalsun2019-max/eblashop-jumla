@@ -117,7 +117,7 @@ module.exports = function (C) {
     const set = await kv('set'), rate = Number(set.rate) > 0 ? Number(set.rate) : 115;
     const words = text.split(/\s+/).filter(w => w.length > 2);
     const prods = (await listDocs('products')).map(r => r.data).filter(p => !p.hid && !p.gone && words.some(w => String(p.n + ' ' + (p.kw || '')).indexOf(w) > -1)).slice(0, 8)
-      .map(p => '- ' + p.n + ': ' + Math.round(p.ps ? p.ps : Math.round(p.p * rate / 10) * 10).toLocaleString('en-US') + ' ل.س').join('\n');
+      .map(p => '- ' + p.n + (p.unit ? ' (يُباع ' + p.unit + ')' : '')).join('\n');
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
     try {
       const r = await fetch(CHAT, { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.AI_CHAT_KEY },

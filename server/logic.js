@@ -34,10 +34,13 @@ function phoneOk(ph){ const d = String(ph).replace(/[\s\-()]/g, ''); return /^(0
 function phoneOkAbroad(ph){ const d = String(ph).replace(/[\s\-()]/g, ''); return /^(\+|00)[1-9]\d{7,14}$/.test(d); }
 const ABROAD = 'abroad';
 const fmtN = n => Math.round(n).toLocaleString('en-US');
+/* المبالغ داخليًا بالسنت: 1250 تُكتب ‎$12.50 */
+const usdT = c => '$' + (Math.round(c) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 function defaultSettings(ownerPhone){
   return {
-    rate: 115, waO: ownerPhone, waS: ownerPhone,
+    /* الجملة: كل المبالغ داخليًا بالسنت الأمريكي (rate ثابت 100)، وتظهر بالدولار */
+    rate: 100, loy: { on: false }, waO: ownerPhone, waS: ownerPhone,
     shamAcct: '46b21cab0b805c9fe9c8c234eea607d4', shamName: 'أحمد محمد أديب الصن', shamQr: '/img/shamqr',
     aiImg: 'gemini', aiTxt: 'claude', staff: [], bigUsd: BIG_USD, shipCo: '', trkUrl: '',
     /* جدول الشحن فارغ إلى أن يُدخل المدير أجور المحافظات. بلا سعر تظهر الأجرة للزبون «نؤكدها معك» */
@@ -60,16 +63,26 @@ function supHasComm(set, sup){ return !!(set && set.supComm && set.supComm[sup] 
    المنتج المخفي أو المحذوف يبقى باسمه وصورته فقط حتى تظهر الطلبات القديمة سليمة. */
 const RET_TYPES = ['sealed', 'wear', 'no'];
 /* opt.orig: بلد المنشأ يلزم المتصفح فقط حين يكون للشحن من تركيا تسعير خاص، وإلا لا يُرسَل للزبون */
+/* الجملة: السعر لا يخرج من الخادم إلا لتاجر وافقت عليه الإدارة (opt.tr.st === 'ok').
+   تاجر التصدير يصله سعر التصدير (pe) مكان السعر، والمحلي سعره المحلي. لا يصل السعران معًا لأحد غير الفريق. */
+function jPrice(o, tr){
+  if (!(tr && tr.st === 'ok')){ delete o.p; delete o.ps; delete o.o; delete o.os; delete o.pe; o.lock = true; return o; }
+  if (tr.kind === 'export' && Number(o.pe) > 0){ o.p = Number(o.pe); o.o = 0; }
+  delete o.pe; o.ps = 0; o.os = 0; return o;
+}
 function productFor(role, p, opt){
   if (role === 'owner' || role === 'staff' || role === 'supplier') return p;
-  if (p.hid || p.gone) return { id: p.id, n: p.n, ne: p.ne || '', cat: p.cat, p: p.p, ps: p.ps || 0, imgs: (p.imgs || []).slice(0, 1), custom: true, hid: true, gone: !!p.gone };
+  const tr = opt && opt.tr;
+  if (p.hid || p.gone) return jPrice({ id: p.id, n: p.n, ne: p.ne || '', cat: p.cat, p: p.p, ps: p.ps || 0, pe: p.pe || 0, imgs: (p.imgs || []).slice(0, 1), custom: true, hid: true, gone: !!p.gone }, tr);
   const o = Object.assign({}, p); delete o.sup; delete o.sku;
   /* طريقة البيع وسعر المورد داخليان: لا يصلان للزبون */
   delete o.sm; delete o.sc;
   if (!o.showBrand) delete o.brand;
   if (!(opt && opt.orig)) delete o.orig;
-  return o;
+  return jPrice(o, tr);
 }
+/* سعر القطعة للتاجر حسب نوع حسابه: التصدير بسعر التصدير إن وُجد */
+function priceFor(p, kind){ return kind === 'export' && Number(p.pe) > 0 ? Number(p.pe) : Number(p.p) || 0; }
 
 /* ---- prices: same formulas as the app ---- */
 function syp(usd, rate){ return Math.round(usd * rate / 10) * 10; }
@@ -87,7 +100,7 @@ function out(stock, p, sz){
 }
 
 function buildOrder(b, prods, stock, set){
-  const rate = Number(set.rate) > 0 ? Number(set.rate) : 115;
+  const rate = 100;
   const name = String(b.name || '').trim().slice(0, 60), phone = String(b.phone || '').trim().slice(0, 20);
   const aid = areaId(b.area);
   const ex = (Array.isArray(set.areas) ? set.areas : []).find(a => a && a.id === aid);
@@ -100,25 +113,28 @@ function buildOrder(b, prods, stock, set){
   if (abroad && country.length < 2) return { error: 'اكتب اسم البلد' };
   const addr = String(b.addr || '').trim().slice(0, 200);
   if (addr.length < 6) return { error: 'اكتب العنوان' };
-  const raw = Array.isArray(b.items) ? b.items.slice(0, 30) : [];
+  const raw = Array.isArray(b.items) ? b.items.slice(0, 60) : [];
   if (!raw.length) return { error: 'السلة فارغة' };
   const items = [];
   for (const x of raw){
     const p = prods[x.id];
     if (!p || p.hid || p.gone) return { error: 'منتج في السلة لم يعد متوفرًا، احذفه وأعد المحاولة' };
-    const q = Math.max(1, Math.min(20, parseInt(x.q, 10) || 1));
+    const q = Math.max(1, Math.min(99999, parseInt(x.q, 10) || 1));
+    const moq = Math.max(1, parseInt(p.moq, 10) || 1);
+    if (q < moq) return { error: 'أقل كمية لـ «' + p.n + '» هي ' + moq + ' ' + (p.unit || 'قطعة') };
     const sz = typeof x.sz === 'string' ? x.sz.slice(0, 20) : '';
     if (p.sizes && p.sizes.length && p.sizes.indexOf(sz) < 0) return { error: 'اختر المقاس لـ ' + p.n };
     const ci = p.colors && p.colors[x.ci] ? x.ci : 0;
     if (out(stock, p, sz)) return { error: 'نفد «' + p.n + '»' + (sz ? ' بمقاس ' + sz : '') + '، احذفه من السلة' };
-    items.push({ id: p.id, ci, sz, q, ps: pS(p, rate) });
+    items.push({ id: p.id, ci, sz, q, ps: syp(priceFor(p, b._kind), rate) });
   }
   const sub = items.reduce((s, it) => s + it.ps * it.q, 0);
   const coupon = COUPONS[b.coupon] ? b.coupon : '';
   const off = coupon ? couponOff(coupon, sub, rate) : 0;
   const total = Math.max(0, sub - off);
   /* خارج سوريا: طريقة الدفع والشحن تُتفق على واتساب، فلا تحويل مسبق هنا */
-  const pay = !abroad && b.pay === 'sham' ? 'sham' : 'cod';
+  /* الجملة: طريقة واحدة فقط، الدفع عند الاستلام عبر شركة الشحن. لا بيع بالآجل ولا دفع مسبق */
+  const pay = 'cod';
   /* بلا عربون. dep يبقى فقط للتحويل الكامل عبر شام كاش، و conf للطلب الكبير الذي ينتظر تأكيد واتساب */
   const dep = pay === 'sham' ? total : 0, conf = abroad || (pay !== 'sham' && needsConfirm(total, rate, set));
   const now = Date.now();
@@ -132,7 +148,7 @@ function buildOrder(b, prods, stock, set){
 }
 function orderText(o, prods){
   const n = o.items.reduce((s, it) => s + it.q, 0);
-  return 'طلب جديد ' + o.no + ' · ' + (o.abroad ? 'خارج سوريا' : AREAS[areaId(o.area)] ? AREAS[areaId(o.area)].n : '') + ' · ' + n + ' قطعة · ' + fmtN(o.total) + ' ل.س · ' + (o.pay === 'sham' ? 'شام كاش' : 'الدفع عند الاستلام')
+  return 'طلب جديد ' + o.no + ' · ' + (o.abroad ? 'خارج سوريا' : AREAS[areaId(o.area)] ? AREAS[areaId(o.area)].n : '') + ' · ' + n + ' وحدة · ' + usdT(o.total) + ' · ' + (o.pay === 'sham' ? 'شام كاش' : 'الدفع عند الاستلام')
     + (o.abroad ? ' · خارج سوريا (' + (o.country || '') + '): الشحن والدفع بالاتفاق على واتساب' : o.conf ? ' · بانتظار تأكيد الزبون على واتساب' : '') + '\n' + o.name + ' · ' + o.phone
     + '\n' + o.items.map(it => '- ' + (prods[it.id] ? prods[it.id].n : it.id) + (it.sz ? ' (' + it.sz + ')' : '') + ' × ' + it.q).join('\n');
 }
@@ -240,9 +256,15 @@ function applyEdit(x){
     if (!/^u[\w]{3,40}$/.test(id)) return {};
     if (del) return { write: Object.assign({}, cur || next), deleted: true };
     const p = Object.assign({}, next, { id, custom: true });
-    if (typeof p.n !== 'string' || p.n.trim().length < 2 || !(Number(p.p) > 0 || Number(p.ps) > 0)) return {};
+    if (typeof p.n !== 'string' || p.n.trim().length < 2 || !(Number(p.p) > 0)) return {};
     if (RET_TYPES.indexOf(p.ret) < 0) p.ret = 'sealed';
     p.hid = !!p.hid; p.gone = !!p.gone;
+    /* الجملة: سعر التصدير، وحدة البيع (سيرية، كرتونة، دزينة…) وعدد القطع فيها، وأقل كمية للطلب. لا سعر بالليرة */
+    p.pe = Number(p.pe) > 0 ? Math.round(Number(p.pe) * 100) / 100 : 0;
+    p.moq = Math.max(1, Math.min(99999, parseInt(p.moq, 10) || 1));
+    p.upc = Math.max(0, Math.min(9999, parseInt(p.upc, 10) || 0));
+    p.unit = String(p.unit || '').trim().slice(0, 30);
+    p.ps = 0; p.os = 0;
     if (p.colors !== undefined && p.colors !== null) p.colors = (Array.isArray(p.colors) ? p.colors : []).slice(0, 12).filter(c => Array.isArray(c) && typeof c[0] === 'string' && c[0].trim()).map(c => [String(c[0]).trim().slice(0, 30), /^#[0-9a-fA-F]{3,8}$/.test(String(c[1] || '')) ? String(c[1]) : '#cccccc', typeof c[2] === 'string' ? c[2] : '']);
     if (p.colors && !p.colors.length) p.colors = null;
     if (x.sups && !x.sups[p.sup]) return {};
@@ -308,4 +330,4 @@ function applyEdit(x){
   return {};
 }
 
-module.exports = { phoneOkAbroad, ABROAD, supHasComm, commOf, productFor, RET_TYPES, out, needsConfirm, areaId, areaDays, syp, FLOW, ROLES, AREAS, normPhone, defaultSettings, settingsFor, buildOrder, orderText, payRecText, orderFor, buildCreate, createText, countVotes, applyEdit };
+module.exports = { jPrice, priceFor, usdT, phoneOkAbroad, ABROAD, supHasComm, commOf, productFor, RET_TYPES, out, needsConfirm, areaId, areaDays, syp, FLOW, ROLES, AREAS, normPhone, defaultSettings, settingsFor, buildOrder, orderText, payRecText, orderFor, buildCreate, createText, countVotes, applyEdit };

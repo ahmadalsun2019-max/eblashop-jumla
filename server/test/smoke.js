@@ -48,21 +48,22 @@ async function main(){
   r = await anon('GET', '/p/EB1001'); ok(r.s === 200 && /og:title" content="[^"]*مقلاة هوائية/.test(r.t) && /og:image" content="https?:\/\/[^"]+\/img\//.test(r.t), 'رابط المنتج يفتح بعنوان وصورة معاينة');
   r = await anon('GET', '/p/EB1003'); ok(r.s === 404 && /noindex/.test(r.t), 'رابط المنتج المخفي: غير متوفر', r.s);
   r = await anon('GET', '/p/NOPE999'); ok(r.s === 404, 'رابط منتج غير موجود: 404', r.s);
-  r = await anon('GET', '/o/EB-1001'); ok(r.s === 200 && /noindex/.test(r.t), 'رابط الطلب يفتح التطبيق');
+  r = await anon('GET', '/o/JM-1001'); ok(r.s === 200 && /noindex/.test(r.t), 'رابط الطلب يفتح التطبيق');
   r = await anon('GET', '/sitemap.xml'); ok(r.s === 200 && /\/p\/EB1001/.test(r.t) && !/EB1003/.test(r.t), 'خريطة الموقع تضم المنتجات الظاهرة فقط');
   r = await anon('GET', '/'); ok(r.s === 200 && /og:image/.test(r.t) && !/نسخة تجريبية/.test(r.t.replace(/<script[\s\S]*?<\/script>/g, '')), 'الصفحة الرئيسية بوصف ومعاينة وبلا نص تجريبي');
 
   /* ---- الزبون والطلب ---- */
   r = await anon('POST', '/api/cust/register', { phone: '0944000111', name: 'زبون تجريبي', pass: 'abcdef', dob: '1990-02-30' }); ok(r.s >= 400, 'تاريخ ميلاد غير صحيح (30 شباط) يُرفض', r.s);
-  r = await anon('POST', '/api/cust/register', { phone: '0944000111', name: 'زبون تجريبي', pass: 'abcdef', dob: '1990-03-15' }); ok(r.s === 200 && r.j.token, 'تسجيل زبون', r.j);
+  r = await anon('POST', '/api/cust/register', { phone: '0944000111', name: 'زبون تجريبي', pass: 'abcdef', shop: 'محل تجريبي', city: 'إدلب' }); ok(r.s === 200 && r.j.token, 'تسجيل زبون', r.j);
   const cust = mk(r.j.token, 'smoke-cust-device-1');
+  await owner('POST', '/api/custs/tr', { phone: '0944000111', st: 'ok', kind: 'local' });
   const order = items => ({ name: 'زبون تجريبي', phone: '0944000111', area: 'dana', addr: 'شارع تجريبي قرب الدوار', items, pay: 'cod' });
   r = await cust('POST', '/api/orders', order([{ id: 'u1003', q: 1 }])); ok(r.s >= 400, 'المنتج المخفي لا يُطلب', r.s);
   r = await cust('POST', '/api/orders', Object.assign(order([{ id: 'u1001', q: 2, ps: 1 }, { id: 'u1004', q: 1, ci: 1 }]), { total: 1, status: 'done', depOk: true }));
-  const o = r.j.order || {}; ok(r.s === 200 && /^EB-\d+$/.test(o.no || '') && o.total >= 2600 && o.status !== 'done', 'الطلب يُسعَّر على الخادم ورقمه يبدأ بـ EB', r.j);
+  const o = r.j.order || {}; ok(r.s === 200 && /^JM-\d+$/.test(o.no || '') && o.total >= 2600 && o.status !== 'done', 'الطلب يُسعَّر على الخادم ورقمه يبدأ بـ JM', r.j);
   const NO = o.no;
   ok(o.area === 'idlib', 'رمز المنطقة القديم (الدانا) يُقرأ بمحافظته إدلب', o.area);
-  ok(o.code === undefined && !o.dep && !o.conf && o.status === 'new', 'طلب صغير: بلا رمز استلام وبلا عربون ويبدأ فورًا', { code: o.code, dep: o.dep, st: o.status });
+  ok(o.code === undefined && !o.dep && o.conf && o.status === 'dep', 'الجملة: كل طلب بلا رمز استلام وبلا عربون، وينتظر تأكيد التاجر على واتساب', { code: o.code, dep: o.dep, st: o.status });
   r = await anon('GET', '/api/boot'); ok(!(r.j.docs || []).some(d => d.coll === 'orders'), 'الزائر لا يرى طلبات غيره');
 
   /* ---- التوصيل لكل سوريا والطلب الكبير ---- */
@@ -75,7 +76,7 @@ async function main(){
   const big = r.j.order || {};
   ok(r.s === 200 && big.total === 6250 && big.ship === 250 && big.dep === 0 && big.conf === true && big.status === 'dep', 'طلب فوق 50 دولارًا: بلا عربون وينتظر تأكيد واتساب', { total: big.total, dep: big.dep, conf: big.conf, st: big.status });
   r = await cust('POST', '/api/orders', order([{ id: 'u1001', q: 5 }]));
-  ok(r.s === 200 && r.j.order.total === 5250 && !r.j.order.conf && r.j.order.status === 'new', 'طلب بقيمة 50 دولارًا تمامًا لا يحتاج تأكيدًا', r.j.order && { total: r.j.order.total, conf: r.j.order.conf });
+  ok(r.s === 200 && r.j.order.total === 5250 && r.j.order.conf && r.j.order.status === 'dep', 'الجملة: حتى الطلب الصغير ينتظر التأكيد', r.j.order && { total: r.j.order.total, conf: r.j.order.conf });
 
   /* ---- الفريق ---- */
   r = await owner('POST', '/api/users', { phone: '0955000001', role: 'staff', name: 'موظف تجريبي' }); const inv = r.j.code;
@@ -118,7 +119,8 @@ async function main(){
   /* ---- الإرجاع ---- */
   r = await cust('POST', '/api/create/returns', { order: NO, item: 'u1002', qty: 1, reason: 'غيّرت رأيي', type: 'rf', refund: 999999 }); ok(r.s >= 400, 'إرجاع قطعة ليست في الطلب يُرفض', r.s);
   r = await cust('POST', '/api/create/returns', { order: NO, item: 'u1001', qty: 5, reason: 'غيّرت رأيي', type: 'rf', refund: 999999 }); ok(r.s >= 400, 'إرجاع كمية أكبر من المطلوب يُرفض', r.s);
-  r = await cust('POST', '/api/create/returns', { order: NO, item: 'u1001', qty: 1, reason: 'غيّرت رأيي', type: 'rf', refund: 999999 }); ok(r.s >= 400 && /المعيبة/.test(r.j.error || ''), 'القطعة السليمة لا يُعاد مبلغها (تبديل فقط)', r.j);
+  r = await cust('POST', '/api/create/returns', { order: NO, item: 'u1001', qty: 1, reason: 'غيّرت رأيي', type: 'rf', refund: 999999 }); ok(r.s >= 400 && /معيبة أو مخالفة/.test(r.j.error || ''), 'الجملة: لا إرجاع لقطعة سليمة', r.j);
+  r = await cust('POST', '/api/create/returns', { order: NO, item: 'u1001', qty: 1, reason: 'غيّرت رأيي', type: 'ex' }); ok(r.s >= 400, 'الجملة: ولا تبديل لقطعة سليمة', r.s);
   r = await cust('POST', '/api/create/returns', { order: NO, item: 'u1001', qty: 1, reason: 'فيها عيب أو كسر', type: 'rf', refund: 999999, share: -5 });
   ok(r.s === 200 && r.j.doc && r.j.doc.refund > 0 && r.j.doc.refund <= 1000, 'مبلغ الإرجاع يحسبه الخادم', r.j);
   const RNO = r.j.doc && r.j.doc.no;
@@ -142,8 +144,9 @@ async function main(){
   r = await anon('GET', '/api/boot');
   const P2 = id => ((r.j.docs || []).find(d => d.coll === 'products' && d.id === id) || {}).data || {};
   ok(P2('u1010').pk === 'l' && P2('u1010').sm === undefined && P2('u1010').sc === undefined && !/"sc":260/.test(r.t), 'حجم الطرد يصل للزبون، وطريقة البيع وسعر المورد لا يصلان', P2('u1010'));
-  const cust2r = await anon('POST', '/api/cust/register', { phone: '0944000333', name: 'زبون ثانٍ', pass: 'abcdef', dob: '1991-04-10' });
+  const cust2r = await anon('POST', '/api/cust/register', { phone: '0944000333', name: 'زبون ثانٍ', pass: 'abcdef', shop: 'محل ثانٍ', city: 'حمص' });
   const cust2 = mk(cust2r.j.token, 'smoke-cust-device-2');
+  await owner('POST', '/api/custs/tr', { phone: '0944000333', st: 'ok', kind: 'local' });
   const order2 = (items, more) => Object.assign({ name: 'زبون ثانٍ', phone: '0944000333', area: 'homs', addr: 'حمص، حي تجريبي قرب الساعة', items, pay: 'cod' }, more || {});
   r = await cust2('POST', '/api/orders', order2([{ id: 'u1011', q: 1 }, { id: 'u1001', q: 1 }]));
   ok(r.s === 200 && r.j.order.ship === 450, 'أجرة الطلب = أجرة أكبر طرد في السلة (وسط 4.5$)', r.j.order && r.j.order.ship);
@@ -158,26 +161,18 @@ async function main(){
   r = await cust2('POST', '/api/orders', order2([{ id: 'u1011', q: 1 }], { area: 'abroad', country: 'ألمانيا', phone: '+49 151 2345 6789', addr: 'Berlin, Sonnenallee 12, 12045', pay: 'sham' }));
   ok(r.s === 200 && r.j.order.abroad === true && r.j.order.ship === 0 && r.j.order.shipTbd === false && r.j.order.conf === true && r.j.order.status === 'dep' && r.j.order.pay === 'cod' && r.j.order.country === 'ألمانيا',
     'خارج سوريا: بلا أجرة شحن، وينتظر الاتفاق على واتساب', r.j.order && { ab: r.j.order.abroad, s: r.j.order.ship, c: r.j.order.conf, st: r.j.order.status });
-  r = await anon('POST', '/api/cust/register', { phone: '+49 151 9999 8888', name: 'زبون ألمانيا', pass: 'abcdef', dob: '1988-01-20', country: 'ألمانيا', area: 'abroad' });
+  r = await anon('POST', '/api/cust/register', { phone: '+49 151 9999 8888', name: 'زبون ألمانيا', pass: 'abcdef', shop: 'Berlin Textil', city: 'برلين', country: 'ألمانيا', area: 'abroad' });
   ok(r.s === 200 && r.j.me && r.j.me.country === 'ألمانيا', 'تسجيل زبون خارج سوريا برقم دولي', r.j);
-  r = await anon('POST', '/api/cust/register', { phone: '+49 151 7777 6666', name: 'رقم دولي بلا بلد', pass: 'abcdef', dob: '1988-01-20' });
+  r = await anon('POST', '/api/cust/register', { phone: '+49 151 7777 6666', name: 'رقم دولي بلا بلد', pass: 'abcdef', shop: 'محل', city: 'مدينة' });
   ok(r.s >= 400, 'رقم دولي بلا تحديد «خارج سوريا» يُرفض', r.s);
   r = await anon('GET', '/api/chat'); ok(r.s === 200 && r.j.on === false, 'مزوّد الذكاء الاصطناعي لشيخ الكار مطفأ افتراضيًا', r.j);
   r = await cust2('POST', '/api/track/' + firstNo, {}); ok(r.s === 200 && r.j.off === true, 'تتبّع الشحنة عبر API مطفأ إلى أن يُضبط', r.j);
   r = await owner('GET', '/api/ops/report'); ok(r.s === 200 && /تقرير الخادم/.test(r.j.text || ''), 'التقرير اليومي للخادم يعمل', r.j);
 
-  /* ---- البند 58: طلب بلا كلمة سر، ثم حساب اختياري يُربط بالطلب ---- */
-  const guest = mk('', 'smoke-guest-device-58'), other = mk('', 'smoke-other-device-58');
+  /* ---- الجملة: لا طلب بلا حساب تاجر معتمد ---- */
+  const guest = mk('', 'smoke-guest-device-58');
   r = await guest('POST', '/api/orders', { name: 'زائر بلا حساب', phone: '0944000558', area: 'homs', addr: 'حي تجريبي قرب الجامع', items: [{ id: 'u1001', q: 1 }], pay: 'cod' });
-  const gNo = (r.j.order || {}).no;
-  ok(r.s === 200 && gNo && !r.j.token && !(r.j.order || {}).uid, 'الزائر يطلب بلا كلمة سر وبلا تاريخ ميلاد', r.j);
-  r = await other('POST', '/api/orders/' + gNo + '/claim', { pw: 'abcdef', dob: '1991-04-12' }); ok(r.s === 404, 'جهاز آخر لا يستطيع ربط طلب غيره بحساب', r.s);
-  r = await guest('POST', '/api/orders/' + gNo + '/claim', { pw: '123', dob: '1991-04-12' }); ok(r.s >= 400 && r.s !== 404, 'الحساب بعد الطلب يرفض كلمة سر قصيرة', r.s);
-  r = await guest('POST', '/api/orders/' + gNo + '/claim', { pw: 'abcdef', dob: '1991-04-12' });
-  ok(r.s === 200 && r.j.token && r.j.me && r.j.me.phone === '0944000558' && r.j.linked === 1, 'الحساب بعد الطلب يُنشأ ويُربط به الطلب', r.j);
-  const g2 = mk(r.j.token, 'smoke-guest-newphone-58');
-  r = await g2('GET', '/api/boot'); ok(r.s === 200 && new RegExp(gNo).test(r.t), 'صاحب الحساب يرى طلبه من جهاز آخر', r.s);
-  r = await guest('POST', '/api/orders/' + gNo + '/claim', { pw: 'abcdef', dob: '1991-04-12' }); ok(r.s >= 400, 'الطلب المربوط بحساب لا يُربط مرة ثانية', r.s);
+  ok(r.s === 401, 'الجملة: الزائر لا يطلب بلا حساب', r.s);
 
   /* ---- قص الخلفية ---- */
   r = await anon('POST', '/api/img/cutout', { rgb: 'AAAA' }); ok(r.s === 401 || r.s === 403, 'قص الخلفية للفريق فقط', r.s);

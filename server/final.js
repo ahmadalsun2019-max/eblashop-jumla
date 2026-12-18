@@ -5,9 +5,10 @@
 const crypto = require('crypto');
 const SHIP = require('../source/src/ship.js');
 
-const LOY_DEF = { on: true, refPts: 25, minUsd: 10, orderPts: 5, blockPts: 100, blockUsd: 10, expDays: 90 };
+const LOY_DEF = { on: false, refPts: 25, minUsd: 10, orderPts: 5, blockPts: 100, blockUsd: 10, expDays: 90 };
 const RET_DAYS = 3;
-const FAULT = { 'فيها عيب أو كسر': 'sup', 'وصلني بالخطأ': 'ebla' };
+/* الجملة: لا تبديل ولا إرجاع إلا لبضاعة معيبة أو مخالفة للمواصفات المتفق عليها، وعندها يتحمل إيبلا شوب جملة الكلفة */
+const FAULT = { 'فيها عيب أو كسر': 'ebla', 'وصلني بالخطأ': 'ebla', 'مخالفة للمواصفات المتفق عليها': 'ebla' };
 
 module.exports = function (C) {
   const { app, q, getDoc, putDoc, listDocs, kv, auth, bad, wrap, notify, hashPass, checkPass, newSession, throttled, liftImages, nextNum, L, safeImg, ipFlood, serial, audit, note } = C;
@@ -32,9 +33,15 @@ module.exports = function (C) {
     const now = Date.now();
     const soon = (u.pts || []).filter(e => e.left > 0 && e.exp > now && e.exp < now + 7 * 86400000).reduce((s, e) => s + e.left, 0);
     return { phone: u.phone, name: u.name, role: 'cust', nick: u.nick || '', email: u.email || '', dob: u.dob || '', country: u.country || '', addrs: u.addrs || [], defAddr: u.defAddr || '',
-      pay: u.pay || 'cod', favs: u.favs || [], notif: u.notif || 'wa', tg: u.tg || '', refCode: u.refCode || '', pts: balance(u, now), soon, log: (u.log || []).slice(-20), active: !!u.pass };
+      pay: 'cod', favs: u.favs || [], notif: u.notif || 'wa', tg: u.tg || '', refCode: '', pts: 0, soon: 0, log: [], active: !!u.pass,
+      tr: trOf(u), shop: u.shop || '', act: u.act || '', city: u.city || '' };
   }
-  C.custPublic = custPublic;
+  /* حالة حساب التاجر: pending بانتظار المراجعة، ok معتمد، rej مرفوض، stop موقوف. النوع: local داخل سوريا أو export خارجها. الإدارة وحدها تحددهما */
+  function trOf(u){
+    const t = (u && u.tr) || {};
+    return { st: ['pending', 'ok', 'rej', 'stop'].includes(t.st) ? t.st : 'pending', kind: t.kind === 'export' ? 'export' : 'local', at: Number(t.at) || 0 };
+  }
+  C.custPublic = custPublic; C.trOf = trOf;
 
   /* ---------- customer accounts ---------- */
   function dobOk(s){
@@ -64,12 +71,14 @@ module.exports = function (C) {
     /* خارج سوريا: رقم دولي (8 إلى 15 رقمًا). داخل سوريا: 09 أو الرقم التركي 05 */
     if (abroad ? !/^[1-9]\d{7,14}$/.test(phone) && !/^09\d{8}$/.test(phone) && !/^05\d{9}$/.test(phone) : !/^09\d{8}$/.test(phone) && !/^05\d{9}$/.test(phone)) return { error: abroad ? 'اكتب رقمك مع رمز البلد' : 'رقم الهاتف غير صحيح' };
     if (pass.length < 6) return { error: 'كلمة السر 6 أحرف على الأقل' };
-    if (!dobOk(b.dob)) return { error: 'اكتب تاريخ ميلادك الحقيقي' };
+    const shop = String(b.shop || '').trim().slice(0, 80), act = String(b.act || '').trim().slice(0, 80), city = String(b.city || '').trim().slice(0, 60);
+    if (shop.length < 2) return { error: 'اكتب اسم المحل أو الشركة' };
+    if (city.length < 2) return { error: 'اكتب المدينة' };
     const old = await getDoc('users', phone);
     if (old && !old._deleted && old.pass) return { error: 'هذا الرقم له حساب، سجّل الدخول بكلمة السر' };
     if (old && !old._deleted && old.role !== 'cust') return { error: 'هذا الرقم مسجّل لفريق إيبلا شوب' };
     const refBy = await refOwner(b.ref);
-    const u = { phone, name, role: 'cust', pass: hashPass(pass), dob: b.dob, refCode: await newRefCode(), refBy: refBy && refBy !== phone ? refBy : '', created: Date.now(), pts: [], log: [] };
+    const u = { phone, name, role: 'cust', pass: hashPass(pass), shop, act, city, tr: { st: 'pending', kind: abroad ? 'export' : 'local', at: Date.now() }, refBy: refBy && refBy !== phone ? refBy : '', created: Date.now(), pts: [], log: [] };
     if (abroad) u.country = country || 'خارج سوريا';
     if (b.addr && b.area) u.addrs = [{ id: 'a1', label: 'البيت', area: String(b.area).slice(0, 20), addr: String(b.addr).slice(0, 200) }], u.defAddr = 'a1';
     await putDoc('users', phone, u);
@@ -79,9 +88,23 @@ module.exports = function (C) {
     if (throttled('reg:' + (req.dev || req.ip)) || ipFlood(req, 'reg', 30)) return bad(res, 'محاولات كثيرة، انتظر قليلًا', 429);
     const r = await createCust(req.body || {});
     if (r.error) return bad(res, r.error);
-    if (r.user.refBy) await notify('زبون جديد ' + r.user.name + ' سجّل بدعوة من ' + r.user.refBy);
+    await notify('تاجر جديد بانتظار الموافقة: ' + r.user.name + ' · ' + r.user.shop + ' · ' + (r.user.country || 'داخل سوريا') + ' · ' + r.user.city + ' · ' + r.user.phone);
     res.json({ token: await newSession(r.user), me: custPublic(r.user) });
   }));
+  /* الإدارة توافق على التاجر أو ترفضه أو توقفه، وتحدد نوعه (محلي أو تصدير). بعدها فقط تصله الأسعار */
+  app.post('/api/custs/tr', wrap((req, res) => serial(async () => {
+    const me = await auth(req); if (!me || !['owner', 'staff'].includes(me.role)) return bad(res, 'غير مسموح', 403);
+    const b = req.body || {}, u = await getDoc('users', L.normPhone(b.phone));
+    if (!u || u._deleted || u.role !== 'cust') return bad(res, 'التاجر غير موجود');
+    const old = trOf(u), st = ['pending', 'ok', 'rej', 'stop'].includes(b.st) ? b.st : old.st, kind = b.kind === 'export' || b.kind === 'local' ? b.kind : old.kind;
+    u.tr = { st, kind, at: Date.now(), by: me.phone };
+    await putDoc('users', u.phone, clean(u));
+    const KT = { local: 'محلي (داخل سوريا)', export: 'تصدير' }, ST = { ok: 'وافق على', rej: 'رفض', stop: 'أوقف', pending: 'أعاد للمراجعة' };
+    await audit(me, (ST[st] || st) + ' حساب تاجر', u.phone, u.name + ' · ' + (u.shop || '') + ' · ' + KT[kind]);
+    if (st === 'ok' && old.st !== 'ok') await note('', u.phone, 'تمت الموافقة على حسابك كتاجر ' + (kind === 'export' ? 'تصدير' : 'محلي') + '. صارت الأسعار ظاهرة لك ويمكنك الطلب الآن', 'acct', '');
+    if (st !== 'ok' && old.st === 'ok') await note('', u.phone, 'حسابك متوقف مؤقتًا عن الطلب. راسلنا عبر واتساب للتفاصيل', 'acct', '');
+    res.json({ tr: trOf(u) });
+  })));
   /* البند 58 (17 كانون الأول 2026): الطلب بلا كلمة سر. بعد الطلب يستطيع الزائر إنشاء حساب اختياري يُربط به طلبه.
      لا يُقبل إلا من الجهاز الذي أنشأ الطلب، وبرقم الطلب نفسه واسمه، فلا يستطيع أحد أخذ طلب غيره. */
   app.post('/api/orders/:no/claim', wrap((req, res) => serial(async () => {
@@ -125,7 +148,7 @@ module.exports = function (C) {
   app.get('/api/custs', wrap(async (req, res) => {
     const me = await auth(req); if (!me || !['owner', 'staff'].includes(me.role)) return bad(res, 'غير مسموح', 403);
     const rows = (await listDocs('users')).filter(r => r.data.role === 'cust');
-    res.json({ custs: rows.map(r => ({ phone: r.id, name: r.data.name, dob: r.data.dob || '', pts: balance(r.data), created: r.data.created || 0, refBy: r.data.refBy || '' })).sort((a, b) => b.created - a.created) });
+    res.json({ custs: rows.map(r => ({ phone: r.id, name: r.data.name, shop: r.data.shop || '', act: r.data.act || '', city: r.data.city || '', country: r.data.country || '', tr: trOf(r.data), pts: 0, created: r.data.created || 0 })).sort((a, b) => (a.tr.st === 'pending' ? 0 : 1) - (b.tr.st === 'pending' ? 0 : 1) || b.created - a.created) });
   }));
   app.post('/api/custs/reset', wrap(async (req, res) => {
     const me = await auth(req); if (!me || me.role !== 'owner') return bad(res, 'لصاحب المتجر فقط', 403);
@@ -151,7 +174,7 @@ module.exports = function (C) {
       o.shamOff = Math.min(base, sd.type === 'fix' ? syp(sd.val, rate) : Math.round(base * Number(sd.val) / 100 / 10) * 10);
     }
     let user = me && me.role === 'cust' ? me : null, token = '';
-    if (!user && b.pw){
+    if (!user && b.pw && false){
       const r = await createCust({ phone: o.phone, name: o.name, pass: b.pw, dob: b.dob, ref: b.ref, area: o.area, addr: o.addr, country: o.country });
       if (r.error) return { error: r.error };
       user = r.user; token = await newSession(user);
@@ -166,7 +189,8 @@ module.exports = function (C) {
     o.total = Math.max(0, base - o.shamOff - o.ptsOff) + o.ship;
     o.dep = o.pay === 'sham' ? o.total : 0;
     /* حد «الطلب الكبير» على قيمة المنتجات، لا على أجرة الشحن */
-    o.conf = !!o.abroad || (o.pay !== 'sham' && L.needsConfirm(o.total - o.ship, rate, set));
+    /* الجملة: كل طلب يؤكده التاجر مرتين (في التطبيق ثم على واتساب) قبل أن تخرج البضاعة */
+    o.conf = true;
     o.status = o.dep || o.conf ? 'dep' : 'new'; o.ts = { [o.status]: o.placed };
     if (user){
       o.uid = user.phone;
@@ -399,6 +423,7 @@ module.exports = function (C) {
     const fault = !!FAULT[d.reason];
     if (prod && prod.ret === 'no' && !fault && !team) return { error: 'هذه القطعة لا تُرجَع إلا إذا كان فيها عيب أو وصلت بالخطأ' };
     /* قرار 17 كانون الأول 2026: إرجاع المبلغ للقطعة المعيبة أو التي وصلت بالخطأ فقط. السليمة تُستبدل وأجرة الشحن على الزبون */
+    if (!fault && !team) return { error: 'في الجملة لا تبديل ولا إرجاع إلا إذا وصلت البضاعة معيبة أو مخالفة للمواصفات المتفق عليها' };
     if (d.type === 'rf' && !fault && !team) return { error: 'إرجاع المبلغ للقطعة المعيبة أو التي وصلت بالخطأ فقط. يمكنك استبدالها خلال ' + RET_DAYS + ' أيام' };
     const bought = lines.reduce((s, it) => s + it.q, 0);
     const asked = allRets.filter(r => r.order === o.no && r.item === d.item && r.st !== 'rej').reduce((s, r) => s + (Number(r.qty) || 1), 0);
@@ -428,5 +453,5 @@ module.exports = function (C) {
   const retPayer = C.retPayer;
   /* إعادة إرسال الطلب نفسه (البند 34): الزبون الجديد الذي ضاع عنه الرد يستلم جلسة لحسابه الذي أُنشئ مع الطلب الأول */
   async function replayAuth(uid){ const u = await getDoc('users', uid); if (!u || u._deleted || u.role !== 'cust') return {}; return { token: await newSession(u), user: custPublic(u) }; }
-  return { replayAuth, finalizeOrder, sweep, custPublic, balance, retPayer, checkReturn: C.checkReturn, gcImages };
+  return { trOf, replayAuth, finalizeOrder, sweep, custPublic, balance, retPayer, checkReturn: C.checkReturn, gcImages };
 };
