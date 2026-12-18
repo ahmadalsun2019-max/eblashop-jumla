@@ -41,7 +41,11 @@ jobs:
         working-directory: server
         env:
           DATABASE_URL: postgres://postgres:smoke@127.0.0.1:5432/smoke
-        run: node test/smoke.js && node test/jumla.js
+        run: |
+          node test/smoke.js
+          # فحوص الجملة على قاعدة فاضية لحالها
+          PGPASSWORD=smoke psql -h 127.0.0.1 -U postgres -c 'create database jumla_t'
+          DATABASE_URL=postgres://postgres:smoke@127.0.0.1:5432/jumla_t node test/jumla.js
 
   deploy:
     needs: test
