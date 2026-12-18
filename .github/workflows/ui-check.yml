@@ -1,0 +1,25 @@
+name: UI check
+
+# البند 86: فحص الواجهة بمتصفح آلي مع كل رفع وكل طلب دمج. لا ينشر شيئًا: يبني النسخة التجريبية ويفتح كل الشاشات.
+on:
+  push:
+    paths: ['source/**', '.github/workflows/ui-check.yml']
+  pull_request:
+    paths: ['source/**']
+  workflow_dispatch:
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the browser
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+      - name: Open every screen
+        run: python source/test/ui_check.py

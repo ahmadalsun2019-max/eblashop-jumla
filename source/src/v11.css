@@ -1,0 +1,85 @@
+/* ===== إيبلا شوب 1.1 ===== */
+.shkstrip{display:flex;align-items:center;gap:10px;margin:10px 16px 4px;padding:6px 12px;background:var(--card);border-radius:16px;box-shadow:0 1px 0 var(--line);text-decoration:none;color:inherit}
+.shkstrip .shk{height:38px;width:auto;flex:none}
+.shkstrip .t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.45}
+.shkstrip .t b{font-size:14px}
+.shkstrip .t span{color:var(--mut,#6b7776);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shkstrip .go2{display:flex;align-items:center;gap:2px;font-weight:800;font-size:13px;color:var(--pri,#0F5C5A);flex:none}
+.hd .ib.lang{width:auto;min-width:0;height:30px;padding:0 8px;font-size:12px;font-weight:800;background:transparent;box-shadow:none;opacity:.7;align-self:center}
+.noterow{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.noterow:last-child{border-bottom:0}
+.noterow .ic{flex:none;margin-top:2px;opacity:.75}
+.noterow span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.noterow b{font-size:14.5px;font-weight:700;line-height:1.6}
+.noterow small{font-size:12px;opacity:.65}
+.noterow.new{background:var(--soft)}
+.noterow.new b{font-weight:800}
+.waconf{border:2px solid #25D366;text-align:start}
+.waconf p{font-size:14px;line-height:1.7;margin:4px 0 10px}
+.waconf .btn{width:100%}
+.done .waconf{margin:14px 0 4px}
+.hintw{font-size:13px;line-height:1.7;background:#FDF1D6;color:#6b4a05;border-radius:12px;padding:8px 10px;margin:0 0 10px}
+.dealbox{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:10px 12px;border-radius:18px;background:linear-gradient(120deg,#0F5C5A,#14857D);color:#fff;text-decoration:none}
+.dealbox img{width:72px;height:72px;object-fit:cover;border-radius:14px;background:#fff;flex:none}
+.dealbox .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dealbox small{display:flex;align-items:center;gap:4px;font-weight:800;font-size:12.5px;color:#F6D58A}
+.dealbox b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dealbox .pr{font-weight:800;display:flex;gap:8px;align-items:baseline}
+.dealbox .pr .m small{display:inline;color:inherit;font-size:.7em}
+.dealbox s{opacity:.7;font-size:12.5px;font-weight:600}
+.dealbox .cd{flex:none;font-weight:800;font-size:15px;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px;font-variant-numeric:tabular-nums}
+.fz1 #view{zoom:1.1}
+.fz2 #view{zoom:1.22}
+.fzseg{display:flex;gap:6px}
+.fzseg button{flex:1;padding:10px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:inherit}
+.fzseg button.on{border-color:var(--pri,#0F5C5A);background:var(--soft)}
+.rgw{overflow-x:auto;margin:8px -4px 0;padding:0 4px 4px}
+.rg{border-collapse:collapse;min-width:720px;width:100%}
+.rg th{font-size:12px;font-weight:800;text-align:start;padding:4px 4px 6px;white-space:nowrap;opacity:.8}
+.rg td{padding:2px}
+.rg input,.rg select{width:100%;min-width:62px;padding:8px 6px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;font-size:14px}
+.rg select{min-width:120px}
+.rg .ib{width:36px;height:36px}
+.audrow{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+.audrow:last-child{border-bottom:0}
+.audrow span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.audrow .w{flex:none;width:92px}
+.audrow .x{flex:1}
+.audrow b{font-size:14px;line-height:1.6}
+.audrow small{font-size:12.5px;opacity:.7;overflow-wrap:anywhere;line-height:1.6}
+.audrow .tm{opacity:.5;font-size:11.5px}
+.admside{display:none}
+@media (min-width:1000px){
+ .live body.adm .admside{display:flex;flex-direction:column;gap:2px;position:fixed;inset-block:0;inset-inline-start:0;width:232px;padding:14px 10px;background:var(--card);border-inline-end:1px solid var(--line);overflow-y:auto;z-index:30}
+ .live body.adm .admside .ttl{font-size:15px;padding:6px 10px 12px}
+ .live body.adm .admside a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;text-decoration:none;color:inherit;font-weight:700;font-size:14.5px}
+ .live body.adm .admside a.on{background:var(--soft);color:var(--pri,#0F5C5A)}
+ .live body.adm .admside a:hover{background:var(--soft)}
+ .live body.adm .admside .out{margin-top:auto;opacity:.75;font-size:13.5px}
+ .live body.adm #view{margin-inline-start:232px}
+ .live body.adm #bottom nav{display:none}
+ .live body.adm #bottom .bar{margin-inline-start:232px}
+}
+
+.hd .bn{min-width:0;flex:1}
+.hd .bn b{white-space:nowrap}
+.hd .bn span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 1.2: شيخ الكار أصغر على الرئيسية حتى تظهر المنتجات بأول شاشة */
+.shkstrip{margin:8px 16px 2px;padding:4px 12px;gap:8px}
+.shkstrip .shk{height:32px}
+.shkstrip .t{font-size:12.5px;line-height:1.35}
+.shkstrip .t b{font-size:13.5px}
+.fab.shkfab{min-height:42px;font-size:13px;gap:5px;padding-inline-end:12px}
+.shkfab .fav2{width:34px;height:34px}
+.shkfab .fav2 .shk{height:38px!important;margin-bottom:-5px}
+/* 1.2: عرض «صورة كاملة» في البانر، وتواريخ العروض في الإدارة */
+.slide.full{display:block;padding:0;background:#0A4644;color:#fff}
+.slide.full img{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:cover;border-radius:0;transform:none;box-shadow:none;z-index:0}
+.rotd90{transform:rotate(90deg)}
+.slhd .badge{flex:none}
+.slimg.wide img{width:150px;height:72px}
+.slhint{font-size:12.5px;margin-top:6px;line-height:1.5}
+.g2 input[type=date]{text-align:start}
+.slhd b{white-space:nowrap}
+.slhd .ib{width:38px;height:38px;min-height:38px}
+.slhd .sw span{font-size:12.5px}

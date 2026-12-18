@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إيبلا شوب</title>
+<style>
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:#FFFFFF;color:#1C1917;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+.box{max-width:340px}
+h1{font-size:22px;margin:14px 0 8px}
+p{font-size:15px;line-height:1.8;color:#57534E;margin:0 0 20px}
+button{background:#0E5A57;color:#fff;border:0;border-radius:8px;padding:14px 28px;font-size:16px;font-weight:700;font-family:inherit}
+small{display:block;margin-top:18px;color:#57534E;font-size:13px}
+</style>
+</head>
+<body>
+<div class="box">
+<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#0E5A57" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5 12a10.5 10.5 0 0 1 14 0"/><path d="M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/><path d="M3 3l18 18"/></svg>
+<h1>لا يوجد اتصال بالإنترنت</h1>
+<p>تعذّر فتح إيبلا شوب الآن. تأكد من اتصالك ثم أعد المحاولة.</p>
+<button id="again" type="button">أعد المحاولة</button>
+<small>Ebla Shop · No internet connection</small>
+</div>
+<script>
+document.getElementById('again').addEventListener('click', function(){ location.replace('https://jumla.eblashop.com/'); });
+window.addEventListener('online', function(){ location.replace('https://jumla.eblashop.com/'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+name: Uptime check
+
+# البند 36: فحص خارجي للموقع كل نحو 10 دقائق. إذا لم يرد الموقع مرتين متتاليتين يفشل هذا الفحص،
+# فيرسل GitHub بريدًا لصاحب المستودع. وإن أُضيف السرّان TG_BOT_TOKEN و TG_CHAT_ID يصل تنبيه على تلغرام أيضًا.
+# بعد إطلاق الجملة: أضف هنا  schedule: - cron: '*/10 * * * *'
+on:
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check jumla.eblashop.com
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          ok=0
+          for i in 1 2; do
+            if curl -fsS --max-time 20 https://jumla.eblashop.com/healthz | grep -q '"ok":true'; then ok=1; break; fi
+            sleep 45
+          done
+          if [ "$ok" = 1 ]; then echo "site is up"; exit 0; fi
+          if [ -n "$TG_BOT_TOKEN" ] && [ -n "$TG_CHAT_ID" ]; then
+            curl -fsS --max-time 20 "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" --data-urlencode "chat_id=${TG_CHAT_ID}" --data-urlencode "text=⚠️ موقع إيبلا شوب جملة لا يرد. افحص الخادم." >/dev/null || true
+          fi
+          echo "::error::jumla.eblashop.com did not answer"; exit 1

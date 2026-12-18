@@ -1,4 +1,16 @@
 node_modules/
-*.log
-.env
-dist-demo/
+source/out/
+*.apk
+.DS_Store
+
+# تُنسخ تلقائيًا من www عند البناء
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# مفتاح التوقيع الدائم لا يدخل المستودع أبدًا
+android/app/release.jks
+*.jks
+
+# نموذج قص الخلفية يُنزَّل على الخادم عند الإعداد ولا يدخل المستودع
+models/

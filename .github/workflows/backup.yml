@@ -1,0 +1,50 @@
+name: Daily backup
+
+# نسخة احتياطية يومية لقاعدة البيانات خارج الخادم (البند 35): تُسحب من الخادم، تُشفَّر بكلمة BACKUP_PASSWORD، وتُحفظ 21 يومًا في GitHub.
+# بعد إطلاق الجملة وجعل المستودع خاصًا: أضف  schedule: - cron: '17 1 * * *'
+on:
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dump the database and encrypt it
+        id: dump
+        env:
+          IP: ${{ secrets.SERVER_IP }}
+                    SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          if [ -z "$IP" ]; then echo "no server yet"; exit 0; fi
+          # النسخة فيها بيانات الزبائن: لا تُحفظ إلا مشفّرة، ولا في مستودع عام
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2>/dev/null || echo unknown)" = "false" ]; then echo "::error::The repository is public: make it private before keeping backups here"; exit 1; fi
+          # كلمة التشفير: BACKUP_PASSWORD إن وُجدت، وإلا كلمة سر المالك كما هي في سر OWNER_PASSWORD
+          PASSFROM=BACKUP_PASSWORD
+          if [ -z "$BACKUP_PASSWORD" ]; then BACKUP_PASSWORD="$OWNER_PASSWORD"; PASSFROM=OWNER_PASSWORD; fi
+          if [ -z "$BACKUP_PASSWORD" ]; then echo "::error::Add BACKUP_PASSWORD (or OWNER_PASSWORD): the backup is never stored unencrypted"; exit 1; fi
+          export BACKUP_PASSWORD
+          echo "encrypting with $PASSFROM"
+          unset SSHPASS; . deploy/ssh-connect.sh; ebla_ssh_setup || exit 1
+          SUF=""; [ "$PASSFROM" = OWNER_PASSWORD ] && SUF="-ownerpass"
+          F="eblashop-jumla-db-$(date +%F)$SUF.sql.gz"
+          $PRE $SSHO root@"$IP" "sudo -u postgres pg_dump eblashop_jumla | gzip -9" > "$F"
+          gzip -t "$F"
+          test "$(stat -c%s "$F")" -gt 1000
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$F" -out "$F.enc" -pass env:BACKUP_PASSWORD
+          rm -f "$F"
+          ls -la *.enc
+          echo "made=1" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.dump.outputs.made == '1'
+        with:
+          name: eblashop-jumla-backup-${{ github.run_number }}
+          path: '*.enc'
+          retention-days: 21

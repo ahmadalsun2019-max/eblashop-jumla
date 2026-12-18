@@ -1,9 +1,20 @@
 {
   "name": "eblashop-jumla-app",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "إيبلا شوب جملة — تطبيق أندرويد (غلاف للموقع)",
-  "scripts": { "sync": "cap sync android" },
-  "dependencies": { "@capacitor/android": "^8.6.3", "@capacitor/core": "^8.6.3" },
-  "devDependencies": { "@capacitor/cli": "^8.6.3" }
+  "description": "إيبلا شوب جملة — تطبيق أندرويد",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
 }

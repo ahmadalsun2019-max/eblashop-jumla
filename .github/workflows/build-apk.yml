@@ -1,8 +1,15 @@
 name: Build Android APK
 
-# يدوي: من تبويب Actions ← Build Android APK ← Run workflow. الملف يظهر أسفل صفحة التشغيل.
+# يدوي فقط: Actions ← Build Android APK ← Run workflow
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   apk:
@@ -10,18 +17,80 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with:
+          node-version: 22
+          cache: npm
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21, cache: gradle }
-      - run: npm ci
-      - run: npx cap sync android
-      - name: Build APK (opens https://jumla.eblashop.com)
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Build web app and copy it into Android (the app opens https://jumla.eblashop.com)
+        run: |
+          python3 source/build.py
+          npx cap sync android
+
+      - name: Permanent signing key (when the secrets exist)
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+            echo "signed=1" >> "$GITHUB_OUTPUT"; echo "permanent key in use"
+          else
+            echo "no permanent key yet: the test key is used and no AAB is built"
+          fi
+
+      - name: Build APK (and the AAB for Google Play when the permanent key exists)
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "eblashop-jumla-${{ github.run_number }}.apk"
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ "${{ steps.key.outputs.signed }}" = "1" ]; then
+            ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+          else
+            KEYSTORE_PASSWORD= ./gradlew assembleRelease --no-daemon --stacktrace
+          fi
+
+      - name: Name the files
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "eblashop-jumla-${{ github.run_number }}.apk"
+          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then cp android/app/build/outputs/bundle/release/app-release.aab "eblashop-jumla-${{ github.run_number }}.aab"; fi
+          rm -f android/app/release.jks
+
       - uses: actions/upload-artifact@v4
         with:
           name: eblashop-jumla-apk-${{ github.run_number }}
-          path: eblashop-jumla-*.apk
-          retention-days: 14
+          path: |
+            eblashop-jumla-*.apk
+            eblashop-jumla-*.aab
+          retention-days: 5
+
+      - name: Put the APK on the website (jumla.eblashop.com/app.apk)
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          IP: ${{ secrets.SERVER_IP }}
+        run: |
+          if [ -z "$IP" ]; then echo "no server yet"; exit 0; fi
+          if [ -z "$SSH_KEY" ]; then echo "no way to reach the server yet"; exit 0; fi
+          unset SSHPASS; . deploy/ssh-connect.sh; ebla_ssh_setup || { echo "no way to reach the server yet"; exit 0; }
+          $PRE rsync -az -e "$SSHO" "eblashop-jumla-${{ github.run_number }}.apk" root@"$IP":/opt/eblashop/downloads/eblashop.apk || echo "upload failed"
+
+      - name: Publish as a downloadable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "jumla-v1.6.${{ github.run_number }}" eblashop-jumla-${{ github.run_number }}.* \
+            --title "إيبلا شوب جملة 1.6.${{ github.run_number }}" \
+            --notes "نزّل الملف eblashop-jumla-${{ github.run_number }}.apk على هاتف أندرويد وثبّته. التطبيق يفتح متجر الجملة jumla.eblashop.com مباشرة. ملف aab (إن وُجد) هو الذي يُرفع إلى Google Play." \
+            --latest

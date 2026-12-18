@@ -1,0 +1,149 @@
+/* ===== v16 (1.6.0): شكل هذه الدفعة. الألوان من متغيرات look15 فقط ===== */
+/* وعد المتجر: سطر واحد نحيف (الرئيسية بلا حشو) */
+.phero{margin:10px 16px 0;padding:6px 12px;min-height:48px;border-radius:12px;background:var(--bg2,#F5F2EE);border:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.phero .pshk{flex:none;height:36px;width:auto}
+.phero b{font-size:13.5px;line-height:20px;font-weight:700;color:var(--ink);flex:1;min-width:0}
+.phero>span{font-size:12px;line-height:18px;color:var(--mu);font-weight:600;white-space:nowrap}
+/* «الدفع عند الاستلام» يبقى ظاهرًا دائمًا: على الشاشة الضيقة ينزل سطرًا تحت الوعد */
+.phero{flex-wrap:wrap;row-gap:0;margin-top:4px}
+@media (max-width:375px){.phero>span{flex-basis:100%;padding-inline-start:44px;margin-top:-4px;padding-bottom:2px}}
+/* رجال / نساء / أطفال: ثلاثة أزرار كتابة فقط، بحجم أزرار سطر الأقسام تحتها */
+.qbar.audtop{margin-bottom:-6px;overflow:visible}
+.qbar.audtop .q{flex:1;justify-content:center;text-align:center}
+/* البانرات أصغر: المنتجات أولًا */
+.banner .slide{height:112px;border-radius:12px;grid-template-columns:64% 36%}
+.banner .slide .stx{padding:8px 14px;padding-inline-end:4px}
+.banner .slide .stag{font-size:11px;line-height:18px;margin-bottom:2px;padding:0 8px}
+.banner .slide h4{font-size:16px;line-height:24px;-webkit-line-clamp:1}
+.banner .slide p{font-size:12px;line-height:18px;margin-top:0}
+.banner .slide .go{margin-top:6px;min-height:30px;font-size:12.5px;padding:0 12px}
+.banner .slide img{max-width:84px;width:70%}
+.banner .slide .sim::after{bottom:8px}
+.banner .slide .sic{width:64px;height:64px}
+@media (min-width:720px){.tab .banner .slide{min-height:0;height:150px}}
+/* الكلمة المميّزة: خط عريض تحتها بلون الهوية (البند 44) */
+.hl{background:linear-gradient(to top,var(--pl,#E3F1EF) 0,var(--pl,#E3F1EF) 38%,transparent 38%);padding:0 2px;border-radius:2px;color:inherit}
+.slide.s2 .hl{background:linear-gradient(to top,rgba(194,65,45,.22) 0,rgba(194,65,45,.22) 38%,transparent 38%)}
+/* مربعات الثقة بأحجام مختلفة (البند 65) */
+.bento{margin:0 16px;display:grid;grid-template-columns:1.25fr 1fr;grid-auto-rows:minmax(84px,auto);gap:8px}
+.bento>div{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;display:flex;flex-direction:column;gap:2px;justify-content:flex-end}
+.bento>div .ic,.bento>div svg.seal{color:var(--pt);margin-bottom:auto}
+.bento b{font-size:14px;line-height:20px;font-weight:700}
+.bento span{font-size:12px;line-height:18px;color:var(--mu)}
+.bento .b1{grid-row:span 2;background:var(--bg2,#F5F2EE);border-color:transparent}
+.bento .b1 b{font-size:18px;line-height:26px}.bento .b1 span{font-size:13px;line-height:20px}
+.bento .b5 .ic{color:var(--wa,#128C7E)}
+/* الكرت: السعر في الأسفل دائمًا، فلا يبقى فراغ تحت الاسم القصير ولا فوقه */
+.pc>a{display:flex;flex-direction:column;height:100%}
+.pc .info{display:flex;flex-direction:column;flex:1}
+.pc .nm{height:auto;max-height:40px;margin-bottom:6px}
+.pc .pr{margin-top:auto}
+.pc .old{text-decoration-thickness:1px}
+.pcbrand{font-size:11px;line-height:16px;color:var(--mu);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcdots{display:flex;align-items:center;gap:4px;margin-top:6px;height:12px}
+.pcdots i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:none}
+.pcdots small{font-size:10.5px;color:var(--mu);font-weight:600}
+/* صفحة المنتج: الصورة أقصر ليظهر اللون والمقاس بلا نزول (البند 101)، والختم يحمل اسم شيخ الكار (102) */
+@media (max-width:719px){.pp .gal .snap>div{aspect-ratio:1/.78}}
+.pp-stamp{gap:5px;padding:3px 12px 3px 6px}
+.pp-stamp svg{flex:none}
+.pp-trust1{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:20px;font-weight:600;color:var(--ink)}
+.pp-fx,.fxnote{font-size:12px;line-height:18px;color:var(--mu)}
+.pp-fx{margin-top:4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.fxnote{display:flex;gap:6px;align-items:flex-start;margin:10px 16px 0}
+.fxnote .ic{flex:none;margin-top:2px}
+.pp-fit{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;line-height:18px;color:var(--pt);font-weight:600}
+/* إتمام الطلب: داخل سوريا / خارج سوريا */
+.seg.where,.apsale .seg,#rvFit{display:grid !important;background:none !important;padding:0 !important;border:0 !important}
+.seg.where button,.apsale .seg button,#rvFit button{width:100%;flex:none}
+.seg.where{grid-template-columns:1fr 1fr;gap:8px}
+.seg.where button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.seg.where button.on{border-color:var(--p);background:var(--pl,#E3F1EF);color:var(--pt)}
+/* لوحة الإدارة */
+.aibtn{background:var(--card) !important;color:var(--pt) !important;border:1px solid var(--p);border-radius:8px;font-weight:600}
+.apsale .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.apsale .seg button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.apsale .seg button.on{border-color:var(--p);background:var(--pl,#E3F1EF);color:var(--pt)}
+.pkgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.pkgrid.cc{grid-template-columns:1fr 1fr 1fr}
+.pkgrid .fld label{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.menu .mshk{width:22px;height:22px;display:grid;place-items:center;flex:none}
+.menu .mshk img{height:24px !important;width:auto}
+#rvFit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+[hidden]{display:none !important}
+/* البانر: بلا أسهم على الموبايل (السحب يكفي)، ونقاط صغيرة */
+@media (max-width:719px){.banner .dots .cbtn{display:none}.banner .dots{margin-top:6px;min-height:0}}
+/* مربعات الثقة أقصر، وفي آخر الرئيسية بعد المنتجات */
+.bento{grid-auto-rows:minmax(64px,auto)}
+.bento>div{padding:10px 12px}
+/* ترويسة الرئيسية: اسم المتجر أكبر وبلا الشعار المكتوب (الوعد موجود في السطر تحت الأقسام) */
+.hd .bn.big b{font-size:26px;line-height:34px;font-weight:700;letter-spacing:0;white-space:nowrap}
+/* الشاشات الضيقة: الاسم لا يدخل تحت أيقونة البحث. الأزرار تبقى 44 (حد اللمس)، فيصغر الشعار والاسم والفراغات */
+@media (max-width:420px){.hd{gap:2px}.hd .bn.big{margin-inline:6px 4px}.hd>svg:first-child,.hd>.logo{width:40px;height:40px;flex:none}.hd .bn.big b{font-size:24px;line-height:32px}}
+@media (max-width:375px){.hd .bn.big b{font-size:21px;line-height:30px}}
+@media (max-width:340px){.hd>svg:first-child,.hd>.logo{display:none}.hd .bn.big{margin-inline-start:0}}
+/* «عروض الأسبوع» و«وصل حديثاً» بالطيني (قرار صاحب المشروع 17 كانون الأول 2026)، وشعلة العروض لهب يتحرك بالحجم نفسه */
+.sec.hot h3{color:var(--buyt)}
+.sec.hot h3 .ic{color:var(--acc)}
+.flame{display:inline-grid;place-items:center;transform-origin:50% 90%;animation:flame16 1.1s ease-in-out infinite}
+.flame .ic{fill:var(--acc);fill-opacity:.28}
+@keyframes flame16{0%,100%{transform:scale(1) rotate(-3deg)}25%{transform:scale(1.08,.94) rotate(3deg)}50%{transform:scale(.94,1.1) rotate(-2deg)}75%{transform:scale(1.06,.97) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.flame{animation:none}}
+/* نافذة البحث: الكاميرا بجانب مستطيل الكتابة، واقتراحات الأقسام تحته */
+.top .scam{color:var(--pt)}
+.chips.sugc{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+.chips.sugc .chip{display:inline-flex;align-items:center;gap:6px}
+/* زر المساعدة العائم وخياراه */
+.fabmenu{position:absolute;inset-inline-start:14px;bottom:calc(100% + 12px);display:flex;flex-direction:column;gap:8px;z-index:6}
+/* الزران بالطيني ليتميّزا (قرار صاحب المشروع 17 كانون الأول 2026) */
+.fabmenu .fm{min-height:48px;padding:0 16px 0 8px;border-radius:999px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;background:var(--acc);color:#fff;box-shadow:0 4px 12px rgba(28,25,23,.2)}
+.fabmenu .fm.wa{padding-inline-start:14px}
+.fabmenu .fm .fav2{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:end center;overflow:hidden;flex:none}
+.fabmenu .fm .fav2 .shk{height:38px !important;margin-bottom:-5px}
+button.fab.shkfab{border:0;cursor:pointer}
+/* صفحة المنتج (طلب صاحب المشروع 17 كانون الأول): الختم على الصورة بالطيني، بلا رقم الصورة، وتباعد أقل بين الفقرات */
+.pp-stamp{background:var(--buyl);color:var(--buyt);border-color:rgba(194,65,45,.28)}
+.pp-stamp svg.seal>path:first-child{fill:var(--acc)}
+.pp-count{display:none !important}
+.pp-info{padding:10px 16px 0}
+.pp-info h1{margin-top:0}
+.pp-price{margin-top:8px}
+.pp-sec{padding:12px 16px;margin-top:0}
+.pp-sec+.pp-sec{border-top:1px solid var(--line)}
+.pp-opt+.pp-opt{margin-top:12px}
+.pp-chips{margin-top:8px}
+.pp-facts{padding:0 16px}
+.pp-facts>div{padding:10px 0}
+.pp~.sec,.pp .sec{margin-top:8px}
+/* سطر الألوان المصوّر تحت الصورة، ونقاط الصور على الصورة */
+.pp-th.pp-col{gap:10px;padding-top:10px}
+.pp-th.pp-col button{width:64px;height:auto;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:0}
+.pp-th.pp-col .im{width:64px;height:64px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--thumb);display:grid;place-items:center}
+.pp-th.pp-col .im i{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.16)}
+.pp-th.pp-col small{font-size:12px;line-height:16px;color:var(--mu);font-weight:500;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-th.pp-col button.on{border:0;padding:0}
+.pp-th.pp-col button.on .im{border:2px solid var(--p);padding:3px}
+.pp-th.pp-col button.on small{color:var(--ink);font-weight:700}
+.pp-dots{position:absolute;bottom:14px;inset-inline-end:16px;display:flex;gap:5px;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.82)}
+.pp-dots i{width:6px;height:6px;border-radius:50%;background:#A8A29E}
+.pp-dots i.on{background:var(--p);width:14px;border-radius:3px}
+.scard.atend{margin-top:20px}
+/* ختم الفحص فوق اسم المنتج، لا على الصورة */
+.pp-info>.pp-stamp{position:static;transform:none;align-self:flex-start;margin:0 0 6px;padding:2px 10px 2px 5px;font-size:12px;line-height:20px;gap:5px}
+
+/* ===== مراجعة التصميم 17 كانون الأول (البنود 136 إلى 140) ===== */
+/* 136: ملخص القطع في إتمام الطلب */
+.coitems h3 a{margin-inline-start:auto;font-size:13px;font-weight:700;color:var(--pt);padding:6px 0 6px 8px}
+.coit{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:700}
+.coitems h3+.coit{border-top:0;padding-top:0}
+.coit:last-child{padding-bottom:0}
+.coit img{flex:none;width:48px;height:48px;border-radius:8px;background:var(--thumb);object-fit:contain}
+.coit .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.coit .t b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coit .t small{font-size:12px;font-weight:400;color:var(--mu)}
+.cologin{font-size:13px;margin:0 16px 8px}
+.acctoffer{margin-top:12px}
+/* 138: قسم «الأكثر مبيعاً» لا يكرر الشارة على كل كرت */
+.nobest .tag2:not(.new){display:none}
+/* 139: الطيني المعبّأ لزر الشراء الأساسي فقط. زر «+» في الكرت إطار طيني بلا تعبئة */
+.pc .add span,.miniadd{background:var(--card);color:var(--acc);border:1.5px solid var(--acc)}

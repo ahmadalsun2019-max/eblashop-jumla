@@ -1,0 +1,20 @@
+/* ===== ship14 · التوصيل لكل سوريا مع شركة شحن (12 كانون الأول 2026) =====
+   بطاقة الشحنة في صفحة الطلب: رقم الشحنة وزر «تتبّع شحنتك». حلّت محل رمز الاستلام. */
+.shipbox{margin:14px 16px 0;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--cline);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.shipbox .t{flex:1;min-width:160px;font-size:13px;font-weight:600;line-height:1.55;color:var(--mu)}
+.shipbox .t b{display:block;font-size:13px;font-weight:700;color:var(--mu)}
+.shipbox .num{display:block;font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--ink);direction:ltr;unicode-bidi:isolate;text-align:start;line-height:1.35}
+.shipbox .t small{display:block;font-size:12.5px;font-weight:600;color:var(--mu)}
+.shipbox .btn{flex:none;min-height:44px}
+.shipbox.wait{background:var(--soft);border-style:dashed;align-items:flex-start;color:var(--mu)}
+.shipbox.wait .t b{font-size:14px;color:var(--ink)}
+.shipbox.wait svg{flex:none;margin-top:2px}
+.bigconf b{display:inline}
+/* المحافظات الأربع عشرة في إتمام الطلب: شبكة ثابتة بدل صف يلتف بأطوال مختلفة */
+#f-area [role=radiogroup]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#f-area [role=radiogroup] .chip{width:100%;min-height:44px;justify-content:center;padding-inline:6px;white-space:nowrap}
+@media (max-width:340px){#f-area [role=radiogroup]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dlv .fld .hint{margin-top:4px}
+/* شارة «زبون موثوق» كانت تأخذ مقاس دائرة التأكيد (.ok) فتظهر كدائرة كبيرة */
+.flag.ok{width:auto;height:auto}
+.flag.ok path{stroke-width:2.6;stroke-dasharray:none;stroke-dashoffset:0;animation:none}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- لون ما وراء شريط الحالة وشريط التنقل: نفس أرضية الصفحة (النهاري) -->
+    <color name="eblaWindowBg">#FFFFFF</color>
+</resources>

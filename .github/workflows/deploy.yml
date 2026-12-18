@@ -1,7 +1,7 @@
 name: Deploy wholesale to server
 
-# يعمل يدويًا فقط (من تبويب Actions ← Deploy wholesale to server ← Run workflow)
-# حتى لا يصل أي تعديل إلى الخادم دون قرار من صاحب المشروع.
+# يدوي فقط (Actions ← Deploy wholesale to server ← Run workflow): لا يصل أي تعديل إلى الخادم دون قرار صاحب المشروع.
+# ينشر على نفس خادم إيبلا شوب، في مجلد وقاعدة ومنفذ وخدمة خاصة بالجملة، ولا يلمس متجر التجزئة.
 on:
   workflow_dispatch:
 
@@ -10,18 +10,43 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SUBDOMAIN: ${{ vars.SUBDOMAIN || 'jumla.eblashop.com' }}
+  DOMAIN: ${{ vars.SUBDOMAIN || 'jumla.eblashop.com' }}
+  EMAIL: eblashop.sy@gmail.com
+  OWNER_PHONE: '0983413525'
 
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:16
-        env: { POSTGRES_PASSWORD: ci }
+        env:
+          POSTGRES_PASSWORD: smoke
+          POSTGRES_DB: smoke
         ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the server edition
+        run: python3 source/build.py --server
+      - name: Install server packages
+        working-directory: server
+        run: npm install --omit=dev --omit=optional --no-audit --no-fund
+      - name: Smoke test
+        working-directory: server
+        env:
+          DATABASE_URL: postgres://postgres:smoke@127.0.0.1:5432/smoke
+        run: node test/smoke.js && node test/jumla.js
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -29,36 +54,39 @@ jobs:
         env:
           IP: ${{ secrets.SERVER_IP }}
           SK: ${{ secrets.SERVER_SSH_KEY }}
-          AP: ${{ secrets.ADMIN_PASSWORD }}
-          PH: ${{ secrets.ADMIN_PHONE }}
+          OP: ${{ secrets.OWNER_PASSWORD }}
         run: |
           [ -n "$IP" ] || { echo "::error::Add the SERVER_IP secret (same value as in the Ebla Shop repo)"; exit 1; }
           [ -n "$SK" ] || { echo "::error::Add the SERVER_SSH_KEY secret (same key as in the Ebla Shop repo)"; exit 1; }
-          [ -n "$PH" ] || { echo "::error::Add ADMIN_PHONE (the wholesale admin's phone, with country code)"; exit 1; }
-          printf '%s' "$AP" | grep -Eq '^[A-Za-z0-9._@-]{8,64}$' || { echo "::error::ADMIN_PASSWORD: 8 to 64 characters, English letters, digits and . _ @ - only"; exit 1; }
+          printf '%s' "$OP" | grep -Eq '^[A-Za-z0-9._@-]{8,64}$' || { echo "::error::OWNER_PASSWORD (wholesale admin password): 8 to 64 characters, English letters, digits and . _ @ - only"; exit 1; }
 
-      - name: Run tests against a throwaway database
-        env:
-          DATABASE_URL: postgres://postgres:ci@127.0.0.1:5432/postgres
-          ADMIN_PHONE: '+963900000000'
-          ADMIN_PASSWORD: ci-pass-123
-        run: cd server && npm install --no-audit --no-fund && node test.js && rm -rf node_modules
+      - name: Build the server edition
+        run: python3 source/build.py --server
 
       - name: Copy files and set up the wholesale service
         env:
-          IP: ${{ secrets.SERVER_IP }}
           SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
-          ADMIN_PHONE: ${{ secrets.ADMIN_PHONE }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-          EMAIL: ${{ secrets.CERT_EMAIL }}
+          IP: ${{ secrets.SERVER_IP }}
+          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SHIP_API_TRACK_URL: ${{ secrets.SHIP_API_TRACK_URL }}
+          SHIP_API_KEY: ${{ secrets.SHIP_API_KEY }}
+          SHIP_API_AUTH: ${{ secrets.SHIP_API_AUTH }}
+          SHIP_API_STATUS: ${{ secrets.SHIP_API_STATUS }}
+          AI_CHAT_URL: ${{ secrets.AI_CHAT_URL }}
+          AI_CHAT_KEY: ${{ secrets.AI_CHAT_KEY }}
+          AI_CHAT_MODEL: ${{ secrets.AI_CHAT_MODEL }}
         run: |
-          mkdir -p ~/.ssh && printf '%s\n' "$SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
-          SSHO="ssh -i $HOME/.ssh/id -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
-          $SSHO root@"$IP" "mkdir -p /opt/eblashop-jumla"
+          # الدخول بالمفتاح فقط: لا كلمة سر، ولا أي تغيير على إعدادات SSH في الخادم
+          unset SSHPASS
+          . deploy/ssh-connect.sh; ebla_ssh_setup || exit 1
+          [ "$USEKEY" = 1 ] || { echo "::error::SERVER_SSH_KEY did not work"; exit 1; }
+          $SSHO root@"$IP" "mkdir -p /opt/eblashop-jumla/source/src /opt/eblashop-jumla/downloads && command -v rsync >/dev/null"
           rsync -az --delete -e "$SSHO" --exclude node_modules server/ root@"$IP":/opt/eblashop-jumla/server/
-          rsync -az --delete -e "$SSHO" public/ root@"$IP":/opt/eblashop-jumla/public/
+          rsync -az --delete -e "$SSHO" www-server/ root@"$IP":/opt/eblashop-jumla/www-server/
+          rsync -az -e "$SSHO" source/src/ship.js root@"$IP":/opt/eblashop-jumla/source/src/ship.js
           rsync -az --delete -e "$SSHO" deploy/ root@"$IP":/opt/eblashop-jumla/deploy/
-          $SSHO root@"$IP" "bash /opt/eblashop-jumla/deploy/setup.sh '$SUBDOMAIN' '$EMAIL' '$ADMIN_PHONE' '$ADMIN_PASSWORD' && bash /opt/eblashop-jumla/deploy/deploy.sh"
+          printf 'OWNER_PASSWORD=%s\nAI_KEY=%s\nSHIP_API_TRACK_URL=%s\nSHIP_API_KEY=%s\nSHIP_API_AUTH=%s\nSHIP_API_STATUS=%s\nAI_CHAT_URL=%s\nAI_CHAT_KEY=%s\nAI_CHAT_MODEL=%s\n' "$OWNER_PASSWORD" "$ANTHROPIC_API_KEY" "$SHIP_API_TRACK_URL" "$SHIP_API_KEY" "$SHIP_API_AUTH" "$SHIP_API_STATUS" "$AI_CHAT_URL" "$AI_CHAT_KEY" "$AI_CHAT_MODEL" | $SSHO root@"$IP" "umask 077; cat > /root/.jumla-deploy.env"
+          $SSHO root@"$IP" "bash /opt/eblashop-jumla/deploy/setup.sh '$DOMAIN' '$EMAIL' '$OWNER_PHONE' && bash /opt/eblashop-jumla/deploy/deploy.sh"
           # تأكد أن متجر التجزئة ما زال يعمل
           $SSHO root@"$IP" "curl -fsS http://127.0.0.1:10000/healthz >/dev/null && echo 'retail still up' || echo '::warning::retail health check did not answer'"
-          rm -f ~/.ssh/id

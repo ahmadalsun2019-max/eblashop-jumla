@@ -1,0 +1,69 @@
+name: Create keys (run once)
+
+# يُشغَّل يدويًا مرة واحدة: ينشئ مفتاح توقيع التطبيق الدائم، وكلمة سر للنسخ الاحتياطية.
+# النتيجة ملف مضغوط اسمه eblashop-jumla-keys يُنزَّل من صفحة التشغيل نفسها خلال يوم واحد، ثم تُضاف محتوياته كأسرار.
+# ما له سر موجود من قبل لا يُنشأ من جديد، حتى لا يتبدّل مفتاح توقيع تطبيق منشور.
+on:
+  workflow_dispatch:
+
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Make the keys
+        env:
+          HAVE_KS: ${{ secrets.KEYSTORE_BASE64 != '' }}
+          HAVE_BK: ${{ secrets.BACKUP_PASSWORD != '' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          # الملف الناتج فيه مفاتيح سرية: لا يُنشأ إلا في مستودع خاص
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2>/dev/null || echo unknown)" != "true" ]; then echo "::error::The repository must be private before creating keys here"; exit 1; fi
+          mkdir out && cd out
+          {
+            echo "إيبلا شوب جملة · المفاتيح"
+            echo "احفظ هذا الملف (وملف release.jks إن وُجد) في مكان آمن، ولا ترسلهما لأحد ولا تلصقهما في أي محادثة."
+            echo
+            echo "أضف كل قيمة كسر في GitHub: المستودع > Settings > Secrets and variables > Actions > New repository secret"
+            echo "الاسم هو المكتوب بين علامات ====، والقيمة هي ما تحته كاملًا."
+            echo
+          } > secrets.txt
+          if [ "$HAVE_KS" = true ]; then
+            echo "مفتاح التوقيع: موجود من قبل (سر KEYSTORE_BASE64)، لم يُنشأ جديد." >> secrets.txt
+          else
+            PW=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore release.jks -storepass "$PW" -keypass "$PW" -alias jumla -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Ebla Shop Jumla, O=OMRAN INSAAT LIMITED SIRKETI, L=Kilis, C=TR" >/dev/null 2>&1
+            keytool -list -keystore release.jks -storepass "$PW" | grep -q jumla
+            {
+              echo "==== KEYSTORE_BASE64 ===="
+              base64 -w0 release.jks; echo
+              echo
+              echo "==== KEYSTORE_PASSWORD ===="
+              echo "$PW"
+            } >> secrets.txt
+          fi
+          echo >> secrets.txt
+          if [ "$HAVE_BK" = true ]; then
+            echo "كلمة النسخ الاحتياطية: موجودة من قبل (سر BACKUP_PASSWORD)، لم تُنشأ جديدة." >> secrets.txt
+          else
+            {
+              echo "==== BACKUP_PASSWORD ===="
+              openssl rand -hex 20
+              echo "(هذه الكلمة تفك النسخ الاحتياطية: بدونها لا تُفتح النسخة)"
+            } >> secrets.txt
+          fi
+          echo >> secrets.txt
+          echo "مفتاح SSH: لا يُنشأ هنا. انسخ سر SERVER_SSH_KEY نفسه من مستودع إيبلا شوب (التجزئة)." >> secrets.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eblashop-jumla-keys
+          path: out/
+          retention-days: 1

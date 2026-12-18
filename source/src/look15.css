@@ -1,0 +1,142 @@
+/* ===== look15: هوية إيبلا شوب — فوق كل الطبقات =====
+   قرار 13 كانون الأول 2026 (العصر): «الأخضر هوية، والطيني للشراء والخصم فقط». يعدّل «طين إيبلا» الذي كان كله طينيًا.
+   60 أبيض ‎#FFFFFF · 30 حجري دافئ ‎#F5F2EE · كتابة ‎#1C1917
+   الأخضر ‎#0E5A57 (--p): الشعار، اسم المتجر، الروابط، العنصر المختار، الأزرار العادية، شيخ الكار، ختم الفحص والنجاح.
+   الطيني ‎#C2412D (--acc): أزرار الشراء (.btn.acc وزر «+» في الكرت)، الخصم، بانر العروض وعرض اليوم، عدد السلة. ولا شيء غيرها.
+   لا ذهبي في التطبيق. الخطأ ‎#B91C1C ومعه أيقونة (حتى لا يختلط بالطيني) · السعر بالأسود العريض
+   الخط IBM Plex Sans Arabic (معرّف في base.css) · زوايا 8 للأزرار والحقول، 12 للكروت، 16 للبلوكات · حدود رفيعة بلا ظلال ولا تدرّجات
+   الليلي: أرضية ‎#171412 · كروت ‎#221E1B · الأخضر ‎#12807A وكتابته ‎#63CCC0 · الطيني نفسه ‎#C2412D وكتابته ‎#F2A08F
+   صورة المنتج دائمًا على فضي فاتح ‎#F3F4F6 (البند 88). شيخ الكار المجسّم يبقى بألوانه الأصلية. */
+
+/* ---- النهاري ---- */
+:root{
+--bg:#FFFFFF;--card:#FFFFFF;--ink:#1C1917;--mu:#57534E;--line:#E7E5E4;--cline:#E7E5E4;--soft:#F5F2EE;--bd2:#D6D3D1;
+--p:#0E5A57;--pd:#093F3D;--pt:#0E5A57;--pl:#E3F1EF;--pri:#0E5A57;
+--acc:#C2412D;--acct:#FFFFFF;--accl:#F5F2EE;--accd:#57534E;--accp:#9A3322;--buyt:#B23A27;--buyl:#FBEDEA;
+--red:#B91C1C;--redl:#FDECEC;--grn:#0E5A57;--grnl:#E3F1EF;
+--thumb:#F3F4F6;--stage:#F5F2EE;--track:#EFE7DE;--deep:#1C1917;
+--stmp:#E3F1EF;--stmpl:#A9CFCA;--stmpi:#0E5A57;--stmpi2:#093F3D;
+--p2bg:#F5F2EE;--p2ink:#1C1917;--p2mu:#57534E;--p2line:#E7E5E4;--sand:#F5F2EE;--admbg:#F5F2EE;
+--sh:none;--sh2:0 2px 8px rgba(28,25,23,.06);--shs:0 -1px 0 #E7E5E4;--slab:#1C1917}
+
+/* ---- الليلي (حسب إعداد الجهاز) ---- */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+--bg:#171412;--card:#221E1B;--ink:#F5F2EE;--mu:#B8B0A8;--line:#36302B;--cline:#36302B;--soft:#2B2622;--bd2:#4A423B;
+--p:#12807A;--pd:#0B3B38;--pt:#63CCC0;--pl:#16332F;--pri:#63CCC0;
+--acc:#C2412D;--acct:#FFFFFF;--accl:#2B2622;--accd:#B8B0A8;--accp:#9A3322;--buyt:#F2A08F;--buyl:#3A241F;
+--red:#F0676B;--redl:#3B1D1F;--grn:#63CCC0;--grnl:#16332F;
+--thumb:#F3F4F6;--stage:#0E0C0B;--track:#3A332D;--deep:#0E0C0B;
+--stmp:#16332F;--stmpl:#2F6F68;--stmpi:#63CCC0;--stmpi2:#B8B0A8;
+--p2bg:#2B2622;--p2ink:#F5F2EE;--p2mu:#B8B0A8;--p2line:#36302B;--sand:#171412;--admbg:#110F0D;
+--sh:none;--sh2:0 10px 30px rgba(0,0,0,.5);--shs:0 -1px 0 #36302B;--slab:#2B2622}}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#171412;--card:#221E1B;--ink:#F5F2EE;--mu:#B8B0A8;--line:#36302B;--cline:#36302B;--soft:#2B2622;--bd2:#4A423B;
+--p:#12807A;--pd:#0B3B38;--pt:#63CCC0;--pl:#16332F;--pri:#63CCC0;
+--acc:#C2412D;--acct:#FFFFFF;--accl:#2B2622;--accd:#B8B0A8;--accp:#9A3322;--buyt:#F2A08F;--buyl:#3A241F;
+--red:#F0676B;--redl:#3B1D1F;--grn:#63CCC0;--grnl:#16332F;
+--thumb:#F3F4F6;--stage:#0E0C0B;--track:#3A332D;--deep:#0E0C0B;
+--stmp:#16332F;--stmpl:#2F6F68;--stmpi:#63CCC0;--stmpi2:#B8B0A8;
+--p2bg:#2B2622;--p2ink:#F5F2EE;--p2mu:#B8B0A8;--p2line:#36302B;--sand:#171412;--admbg:#110F0D;
+--sh:none;--sh2:0 10px 30px rgba(0,0,0,.5);--shs:0 -1px 0 #36302B;--slab:#2B2622}
+
+/* ---------- القياسات المشتركة: زوايا وحدود وأيقونات ---------- */
+.ic{stroke-width:1.75px!important}
+.card,.pc{box-shadow:none!important;border:1px solid var(--line);border-radius:12px}
+input[type=text],input[type=tel],input[type=number],input[type=search],input[type=password],input[type=email],textarea,select{border-radius:8px;border-width:1px;border-color:var(--bd2)}
+input:focus,textarea:focus,select:focus{border-color:var(--p)}
+.bad input,.bad textarea{border-color:var(--red)}
+.btn,.pp-btn,.pp-chips button,.pp .szs button,.pp-th button,.miniadd,.pc .add span,.slide .go,.reqcard .go2,.bubact .btn.sm{border-radius:8px}
+.pp-bar .btn,.bar .btn{border-radius:8px;height:48px;min-height:48px}
+.ib,.hd .ib{border-radius:8px}
+.slide,.reqcard,.scard,.pts,.promise,.dl,.audrow .aud,.trust div{border-radius:16px}
+.fab.shkfab{box-shadow:0 4px 12px rgba(28,25,23,.2)}
+.shksay .shk{filter:drop-shadow(0 6px 10px rgba(28,25,23,.16))}
+
+/* ---------- السعر بالأسود العريض، والتقييم بالأخضر ---------- */
+.pp-price .m,.pc .pr .m,.pp-bar .sum .m{color:var(--ink)}
+.pc .pr s,.pp-price s{color:var(--mu)}
+.stars .ic{color:var(--pt);fill:var(--pt)}
+.stars .stx.on{color:var(--pt)}
+
+/* ---------- الطيني للشراء والخصم والعروض فقط ---------- */
+.pc .add span,.miniadd{background:var(--acc);color:var(--acct)}
+.btn.accl{color:var(--buyt)}
+.btn.accl:active{background:var(--buyl)}
+.pc .tl .badge.bd-red,.pp-price .pp-pill{background:var(--buyl);color:var(--buyt)}
+.pp-price .pp-pill span{color:var(--buyt)}
+.nav .dot,.ib .dot{background:var(--acc);color:var(--acct)}
+
+/* ---------- البانرات: فاتحة سادة. زرها أخضر، وبانر العروض وحده بالطيني ---------- */
+.slide{color:var(--ink)}
+.slide h4,.s3 h4{color:var(--ink)}
+.slide p,.s1 p,.s2 p,.s3 p,.s4 p{color:var(--mu)}
+.s1,.s3,.s4{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.s2{background:var(--buyl);box-shadow:inset 0 0 0 1px var(--line)}
+.s1 .stag,.s3 .stag,.s4 .stag{background:var(--card);color:var(--pt)}
+.s2 .stag{background:var(--card);color:var(--buyt)}
+.s1 .go,.s3 .go,.s4 .go{background:var(--p);color:#FFFFFF;box-shadow:none}
+.s2 .go{background:var(--acc);color:var(--acct);box-shadow:none}
+.s3 .sim::before{background:var(--line)}
+.slide .sic{background:var(--card);color:var(--pt)}
+.slide.full{background:var(--slab)}
+
+/* ---------- بلوكات كانت بتدرّج زمردي أو ذهبي: تصير فاتحة سادة (لا بلوك كبير بلون الهوية) ---------- */
+.hero2{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.hero2 small{opacity:1;color:var(--mu)}
+.hero2 .r{color:var(--mu)}
+.hero2.cancel{background:var(--redl);border-color:transparent}
+.hero2.cancel b{color:var(--red)}
+.dealbox{background:var(--buyl);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.dealbox small{color:var(--buyt)}
+.dealbox img{border-radius:8px;background:var(--thumb)}
+.dealbox s{opacity:1;color:var(--mu)}
+.dealbox .cd{background:var(--card);color:var(--buyt);border:1px solid var(--line);border-radius:8px}
+.ptsbox{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.ptsbox small{opacity:1;color:var(--mu)}
+.hintw{background:var(--soft);color:var(--ink);border-radius:8px}
+.sealrow{background:var(--stmp);border-color:var(--stmpl)}
+.sealrow .t b{color:var(--stmpi)}
+.stampbox .bigseal small{color:var(--stmpi)}
+.shkfab .fav2,.top .av.shkav,.msg .shkm,.bmsg .shkm{background:var(--soft)}
+.imged-box canvas{background:#F3F4F6}
+.aibtn{background:#4F46B8}
+
+/* ---------- ترويسة لوحة الإدارة ولوحة المورد: فاتحة سادة بدل البلوك الغامق ---------- */
+.adm-hd,.sup-hd{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.adm-hd small,.sup-hd small{color:var(--pt)}
+.adm-hd p,.sup-hd p{opacity:1;color:var(--mu)}
+
+/* ---------- تلميحات وشارات كانت بلون الهوية: محايدة حتى لا تُقرأ كتحذير ---------- */
+.hint2{background:var(--soft);color:var(--ink);border-radius:8px}
+.hint2>.ic{color:var(--mu)}
+.hint2.bad{background:var(--redl);color:var(--red)}
+.sku{background:var(--soft);color:var(--mu)}
+.codebox{background:var(--soft);border:1px dashed var(--bd2);border-radius:16px}
+.sigpad{border:1.5px dashed var(--bd2);border-radius:8px}
+.st.way{background:var(--soft);color:var(--ink)}
+.soldl{background:var(--pl);color:var(--pt);border-radius:8px}
+.pts .pg i{background:var(--p)}
+#toast .tt{background:var(--slab);color:#FFFFFF;border-radius:8px}
+.brandl b,.ratel b{color:var(--ink)}
+.fsec .rv{border-color:var(--line)}
+.freebar i{background:var(--line)}
+@keyframes aig{0%,100%{box-shadow:0 0 0 3px #5B4BC4,0 0 16px rgba(91,75,196,.45)}50%{box-shadow:0 0 0 3px #0E5A57,0 0 18px rgba(14,90,87,.3)}}
+
+/* ---------- الفاتورة: ورقة بيضاء ثابتة الألوان في النهاري والليلي ---------- */
+.inv .ih b{color:#0E5A57}
+.inv .ih small{color:#57534E}
+.inv .disc{color:#B23A27}
+
+/* ---------- رسائل الخطأ: أحمر أغمق من الطيني ومعه أيقونة تنبيه ---------- */
+.err::before,.pinerr:not(:empty)::before,.pp-szerr::before,.hint2.bad::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:5px;vertical-align:-2px;background:currentColor;
+-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.6v.1'/%3E%3C/svg%3E") center/contain no-repeat;
+mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.6v.1'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ---------- تصليحات تجربة الموبايل 13 كانون الأول (البنود 95 و97 و99) ---------- */
+/* 95: أيقونة الزر في بطاقة المتجر الفارغ تبقى بلون كتابة الزر (كانت تأخذ لون الهوية فتختفي) */
+.emptyhome .btn svg{color:inherit}
+/* 97: زر «اسأل شيخ الكار» يصغر إلى دائرة بعد 4 ثوانٍ حتى بدون نزول، كي لا يغطي الكروت وزر «+» */
+@keyframes fabmini{to{font-size:0;gap:0;padding-inline-end:5px;min-height:44px}}
+.fab.shkfab{animation:fabmini .18s ease-out 4s forwards}
+/* 99: الشعار المكتوب تحت الاسم ينقسم على سطرين متوازنين بدل كلمتين وحدهما في السطر الثاني */
+.hd .bn span{text-wrap:balance}

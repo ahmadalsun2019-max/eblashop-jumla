@@ -1,0 +1,227 @@
+/* ===== look13: شكل العرض المعتمد (10 و11 كانون الأول 2026) =====
+   أرضية ‎#F4F5F7 وكروت بيضاء، الزمردي للعناوين والسعر والأزرار الصغيرة، والذهبي للزر الأساسي وختم الفحص فقط.
+   القياسات: خط 11 / 12 / 13 / 15 / 18 / 26، زوايا 12 للأزرار و16 للكروت، وكل ما يُضغط 44px على الأقل. */
+:root{--bg:#F4F5F7;--line:#E9EAEE;--cline:#E9EAEE;--mu:#5F636B;--soft:#F1F2F4;--thumb:#FFFFFF;--acct:#0A4644;
+--stmp:#FDF2D9;--stmpl:#E8CF99;--stmpi:#835804;--stmpi2:#5A4306;--bd2:#D5D8DE}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--p:#12807A;--stmp:#3A2E12;--stmpl:#5A4719;--stmpi:#F2C35E;--stmpi2:#E9D9B0;--bd2:#3A4744}}
+:root[data-theme=dark]{--p:#12807A;--stmp:#3A2E12;--stmpl:#5A4719;--stmpi:#F2C35E;--stmpi2:#E9D9B0;--bd2:#3A4744}
+
+/* ---------- صفحة المنتج ---------- */
+.pp{display:flex;flex-direction:column;background:var(--bg)}
+.pp-a,.pp-b{display:flex;flex-direction:column;min-width:0}
+.pp-sec{background:var(--card);padding:16px;margin-top:8px;position:relative;z-index:1}
+.pp-h2{font-size:15px;line-height:24px;font-weight:700;margin:0 0 8px}
+.pp .gal{background:var(--thumb);overflow:hidden}
+.pp .gal .snap>div{aspect-ratio:1/1}
+.pp .gal img{object-fit:contain;cursor:zoom-in}
+.pp .gal .tb{top:12px;left:12px;right:12px}
+.pp .gal .ib{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none;display:grid;place-items:center}
+.pp .gal .ib.on{color:var(--red)}.pp .gal .ib.on .ic{fill:currentColor}
+.pp-stamp{position:absolute;bottom:14px;inset-inline-start:16px;display:flex;align-items:center;gap:4px;padding:3px 12px 3px 10px;border-radius:999px;background:var(--stmp);border:1px solid var(--stmpl);color:var(--stmpi);font-size:12px;line-height:20px;font-weight:700;transform:rotate(-3deg);z-index:2}
+.pp-count{position:absolute;bottom:14px;inset-inline-end:16px;padding:2px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mu);font-size:12px;line-height:20px;font-weight:600;z-index:2}
+.pp-oos{position:absolute;top:68px;inset-inline-start:16px;padding:2px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:12px;line-height:20px;font-weight:700;z-index:2}
+.pp-th{display:flex;gap:8px;padding:12px 16px 0;background:var(--card);overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
+.pp-th::-webkit-scrollbar{display:none}
+.pp-th button{flex:none;width:64px;height:64px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--thumb)}
+.pp-th button.on{border:2px solid var(--p);padding:3px}
+.pp-th img{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px}
+.pp-info{background:var(--card);padding:14px 16px 16px;display:flex;flex-direction:column;position:relative;z-index:1}
+.pp-shop{font-size:12px;line-height:18px;color:var(--mu)}
+.pp-info h1{margin:2px 0 0;font-size:18px;line-height:28px;font-weight:700}
+.pp-ben{margin:2px 0 0;font-size:13px;line-height:22px;color:var(--mu)}
+.pp-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-size:12px;line-height:18px;color:var(--mu)}
+.pp-meta button{display:inline-flex;align-items:center;gap:5px;min-height:44px;margin:-13px 0;color:var(--ink);font-size:12px;font-weight:600}
+.pp-meta .ic{color:var(--pt)}
+.pp-price{margin-top:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pp-price .m{font-size:26px;line-height:34px;font-weight:800;color:var(--pt);font-variant-numeric:tabular-nums}
+.pp-price .m small{font-size:13px;font-weight:600;color:inherit}
+.pp-price s{font-size:13px;line-height:20px;color:var(--mu);font-variant-numeric:tabular-nums}
+.pp-pill{padding:1px 8px;border-radius:999px;background:var(--pl);color:var(--pt);font-size:12px;line-height:20px;font-weight:700;white-space:nowrap}
+.pp-trust{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pp-trust span{display:flex;align-items:center;gap:5px;font-size:12px;line-height:18px;font-weight:600}
+.pp-trust .ic{color:var(--pt);flex:none}
+.pp-trust i{flex:none;width:1px;height:16px;background:var(--line)}
+.pp-opt+.pp-opt{margin-top:16px}
+.pp-lab{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:20px;min-height:24px}
+.pp-lab b{font-weight:700}.pp-lab span{color:var(--mu)}
+.pp-lab button{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px 0;color:var(--pt);font-size:13px;font-weight:700}
+.pp-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pp-chips button{height:44px;padding:0 14px 0 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--card);color:var(--ink);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.pp-chips button i{width:16px;height:16px;border-radius:999px;border:1px solid rgba(0,0,0,.14);flex:none}
+.pp-chips button.on{border:1.5px solid var(--p);background:var(--pl)}
+.pp .szs{margin-top:10px;gap:8px}
+.pp .szs button{min-width:52px;height:44px;min-height:44px;border-radius:12px;border:1px solid var(--bd2);font-size:13px;font-weight:600}
+.pp .szs button.on{border:1.5px solid var(--p);background:var(--pl);color:var(--pt)}
+.pp .szs.err button:not(.off){border-color:var(--red)}
+.pp-szerr{display:none;margin-top:8px;font-size:12px;line-height:18px;font-weight:600;color:var(--red)}
+.pp .szs.err+.pp-szerr{display:block}
+.pp-sznote{margin-top:8px;font-size:12px;line-height:18px;color:var(--mu)}
+.pp-facts{padding:2px 16px}
+.pp-facts>div{display:flex;align-items:flex-start;gap:12px;padding:14px 0}
+.pp-facts>div+div{border-top:1px solid var(--line)}
+.pp-facts .ic{flex:none;margin-top:1px;color:var(--pt)}
+.pp-facts .t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:12px;line-height:18px;color:var(--mu)}
+.pp-facts .t b{font-size:13px;line-height:20px;font-weight:700;color:var(--ink)}
+.pp-facts .t b[style]{font-weight:700}
+.pp-facts button{flex:none;min-width:44px;height:44px;margin:-12px 0;padding:0 8px;color:var(--pt);font-size:13px;font-weight:700}
+.pp-seal{padding:12px 16px}
+.pp-seal>div{border-radius:16px;background:var(--stmp);padding:10px 14px;display:flex;align-items:center;gap:12px}
+.pp-seal .t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:12px;line-height:18px;color:var(--stmpi2)}
+.pp-seal .t b{font-size:13px;line-height:20px;font-weight:700;color:var(--stmpi)}
+.pp-seal img{flex:none;height:50px;width:auto}
+.pp-specs{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;line-height:20px}
+.pp-specs th{width:36%;padding:9px 0;text-align:start;font-weight:400;color:var(--mu);border-bottom:1px solid var(--line);vertical-align:top}
+.pp-specs td{padding:9px 0;font-weight:600;border-bottom:1px solid var(--line)}
+.pp-specs tr:last-child th,.pp-specs tr:last-child td{border-bottom:0}
+.pp-desc{margin:0;font-size:13px;line-height:22px;text-wrap:pretty;white-space:pre-line}
+.pp-specs+.pp-h2{margin-top:20px}
+.pp-line{font-size:13px;line-height:22px;color:var(--mu);margin:0}
+.pp-btn{height:44px;width:100%;border-radius:12px;border:1px solid var(--bd2);background:var(--card);color:var(--pt);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
+.pp-sec .rv.card{border:1px solid var(--line);border-radius:12px;box-shadow:none;padding:12px}
+.pp-sec .revs{padding:0;margin-top:4px}
+.pp-sec .qaf{margin-top:12px}
+.pp-sec .qaf[hidden]{display:none}
+.pp-sec .qaf input{height:44px;border-radius:12px}
+.pp-sec .qaf .btn{height:44px;min-height:44px;border-radius:12px}
+.pp-links{display:flex;flex-direction:column;gap:8px}
+.pp-links .pp-btn{margin-top:0}
+
+/* الشريط السفلي: السعر وما اختاره الزبون، وزر ذهبي واحد */
+.bar.pp-bar{gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.pp-bar .sum{flex:none;display:flex;flex-direction:column;max-width:46%}
+.pp-bar .sum .m{font-size:18px;line-height:26px;font-weight:800;color:var(--pt);font-variant-numeric:tabular-nums}
+.pp-bar .sum .m small{display:inline;font-size:12px;font-weight:600;color:inherit}
+.pp-bar .sum b{font-size:15px;line-height:24px;font-weight:700}
+.pp-bar .sum span.s{font-size:12px;line-height:18px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-bar .sum span.s.warn{color:var(--red);font-weight:600}
+.pp-bar .btn{flex:1;height:48px;min-height:48px;border-radius:12px;font-size:15px;font-weight:700}
+.pp-bar .btn.acc{background:var(--acc);color:var(--acct)}
+.pp-bar .btn[disabled]{background:var(--soft);color:var(--mu)}
+
+/* ترويسة صغيرة تعود عند الصعود بعد تجاوز الصورة */
+.pp-mini{position:sticky;top:0;height:0;z-index:6}
+.pp-mini>div{position:absolute;top:0;inset-inline:0;height:56px;display:flex;align-items:center;gap:4px;padding:0 6px;background:var(--card);border-bottom:1px solid var(--line);transform:translateY(-110%);transition:transform .18s ease-out;visibility:hidden}
+.pp-mini.on>div{transform:none;visibility:visible}
+.pp-mini .ib{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--ink)}
+.pp-mini b{flex:1;min-width:0;font-size:15px;line-height:24px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* تكبير الصورة */
+.pp-zoom{position:absolute;inset:0;z-index:40;background:#FFFFFF;display:flex;flex-direction:column}
+.pp-zoom .zs{flex:1;overflow:auto;display:grid;place-items:center;-webkit-overflow-scrolling:touch}
+.pp-zoom .zs img{width:100%;height:auto;max-height:100%;object-fit:contain;transition:width .15s ease-out;cursor:zoom-in}
+.pp-zoom.z2 .zs{display:block}.pp-zoom.z2 .zs img{width:220%;max-width:none;max-height:none;cursor:zoom-out}
+.pp-zoom .zx{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:999px;border:1px solid #E9EAEE;background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.12);color:#1B1C1E;display:grid;place-items:center;z-index:2}
+.pp-zoom .zc{position:absolute;bottom:16px;inset-inline:0;text-align:center;font-size:12px;line-height:18px;color:#5F636B;pointer-events:none}
+
+/* رف المنتجات تحت الصفحة */
+.pp~.sec h3{font-size:15px;line-height:24px;font-weight:700}
+
+/* ---------- الرئيسية وكل المتجر: شكل العرض المعتمد (10/12) وقاعدة 60/30/10 ----------
+   البنود 41 إلى 44 و64 و66 و76 و85: لون سادة بلا تدرّج ولا خط جانبي، إطار رفيع وظل واحد خفيف،
+   الذهبي للزر الأساسي والختم فقط، زوايا 12 و16 و20، وكل ما يُضغط 44px. */
+.m small{font-weight:600}
+.pc{border-radius:16px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.pc .nm{font-size:13px;line-height:20px;height:40px;font-weight:600}
+.pc .pr .m{font-size:15px}
+.pc .pr .m small{font-size:11px}
+.pc .add span{border-radius:12px;background:var(--p);color:#fff}
+.pc .tl .badge.bd-red{background:var(--pl);color:var(--pt);border-radius:999px;font-weight:700;padding:0 8px}
+.pc .tag2{color:var(--pt)}
+.pc .fav span{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--ink)}
+.qbar .q{min-height:44px;padding:0 14px;font-weight:600}
+.qbar .q.all{font-weight:700}
+.qbar .q.hot{background:var(--card);color:var(--ink);border-color:var(--line)}
+.hd .ib{border-radius:12px}
+.hd .bn b{font-size:18px;line-height:26px;font-weight:800}
+.hd .bn span{color:var(--mu);font-weight:600}
+.hd .ib.lang{min-width:44px;height:44px;font-weight:700;opacity:1}
+.sec h3{font-size:18px;line-height:26px;font-weight:700}
+.sec a,.sec button{font-size:13px;font-weight:700}
+.slide{border-radius:20px;color:#1B1C1E}
+.slide h4{font-size:18px;line-height:28px;font-weight:700;color:#0E5A57}
+.slide p{font-size:13px;line-height:20px;font-weight:400;color:#5F636B}
+.slide .stag{font-size:11px;font-weight:700}
+.slide .go{min-height:44px;border-radius:12px;font-size:13px;font-weight:700}
+.s1,.s3,.s4{background:#F6F1E7;box-shadow:inset 0 0 0 1px #EAE3D2;border-inline-start:0;color:#1B1C1E}
+.s1 p,.s3 p,.s4 p{color:#5F636B}
+.s1 .stag,.s3 .stag,.s4 .stag{background:#FFFFFF;color:#0E5A57}
+.s2{background:#F6E7C1;box-shadow:inset 0 0 0 1px #EAD7A6}
+.s2 p{color:#5A4306}.s2 .stag{background:#FFFFFF;color:#835804}
+.s1 .go,.s2 .go,.s3 .go,.s4 .go{background:#F2B33D;color:#0A4644;box-shadow:none}
+.s3 .sim::before{background:#EDE5D3}
+.slide img{border-radius:12px;box-shadow:0 6px 14px -8px rgba(0,0,0,.3)}
+.slide .sic{background:#FFFFFF}
+.banner .dots i{background:var(--bd2)}
+.audrow .aud{border-radius:16px;box-shadow:none}
+.aud-m,.aud-w,.aud-k{background:var(--card)}
+.audrow .aud b{font-size:13px;line-height:20px;font-weight:700}
+.audrow .aud small{font-size:11px;line-height:16px;font-weight:400;opacity:1;color:var(--mu)}
+.promise{border-radius:16px;border:1px solid var(--line);box-shadow:none}
+.promise div{font-size:12px;font-weight:600}
+.trust div{font-size:13px;font-weight:600;border:1px solid var(--line);box-shadow:none}
+.reqcard{background:var(--pl);color:var(--ink);border-radius:16px}
+.reqcard .t b{font-size:15px;font-weight:700;color:var(--pt)}
+.reqcard .t span{font-size:12px;font-weight:400;opacity:1;color:var(--mu)}
+.reqcard .go2{border-radius:12px;font-size:13px;font-weight:700}
+.nav a{font-weight:600}
+.nav a.on{font-weight:700}
+.nav a.on::before{display:none}
+.nav a.on>.ic{background:var(--pl);border-radius:999px;padding:3px 14px;margin:-3px 0;box-sizing:content-box}
+.fab.shkfab{border-radius:999px;font-weight:700;box-shadow:0 4px 12px rgba(14,90,87,.22);transition:padding .15s ease-out}
+.shkfab .fav2{border-color:var(--card)}
+.shkfab.mini{font-size:0;gap:0;padding:5px!important;min-height:44px}
+p.muted a[href="#login"],p.muted a[href="#signup"]{padding:13px 2px}
+/* جرد الذهبي (البند 41): يبقى للزر الأساسي وختم الفحص ونجوم التقييم. الباقي زمردي أو محايد */
+:focus-visible{outline-color:var(--pt)}
+.badge{font-weight:700;border-radius:999px;padding:0 8px}
+.bd-acc{background:var(--pl);color:var(--pt)}
+.btn{font-weight:700}
+.btn.accl{background:var(--card);border:1px solid var(--bd2);color:var(--pt)}
+.btn.accl:active{background:var(--pl)}
+.miniadd{background:var(--p);color:#fff;border-radius:12px}
+.dl{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.dl .t b{color:var(--pt)}
+.cgrid small.soon{color:var(--mu)}
+#toast .tt button{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.ship{background:var(--pl)}
+.ship .pg{background:var(--card)}
+.ship .pg i{background:var(--p)}
+.av{background:var(--pl);color:var(--pt);border-radius:12px}
+.pts{background:var(--pl);color:var(--ink);border-radius:16px}
+.menu .hl{background:var(--pl)}
+.depbox{background:var(--pl);border:1px solid var(--p)}
+.st.dep{color:var(--pt)}
+.top .av.shkav,.msg .shkm,.bmsg .shkm{border-color:var(--line)}
+/* بطاقة الحساب: سادة بلا تدرّج ولا حلقة ذهبية (البندان 43 و64) */
+.scard{background:var(--pl);color:var(--ink);border-radius:16px;border:1px solid var(--line)}
+.scard::after{display:none}
+.scard .r1 b{font-weight:700;color:var(--pt)}
+.scard p{opacity:1;color:var(--mu)}
+.scard .num{opacity:1;color:var(--pt)}
+/* أوزان وقياسات مشتركة */
+.top h2{font-size:18px;line-height:26px;font-weight:700}
+.fsec h3{font-size:15px;line-height:24px;font-weight:700}
+.fld label{font-weight:700}
+.card>summary{font-weight:700}
+.bub b{font-weight:700}
+.cgrid a .cn{font-weight:700}
+.ib{border-radius:12px}
+.cbtn{width:44px;height:44px}
+.bubact .btn.sm{min-height:44px}
+/* الترويسة تختفي مع النزول وتعود مع أول صعود (البند 48) */
+.top{transition:transform .18s ease-out}
+.top.l13hid{transform:translateY(-100%)}
+
+@media (prefers-reduced-motion:reduce){.pp-mini>div{transition:none}.pp-zoom .zs img{transition:none}.top{transition:none}.fab.shkfab{transition:none}}
+
+/* الشاشة العريضة: الصور في جهة، والاسم والسعر والخيارات في الجهة الأخرى */
+@media (min-width:1000px){
+ .live .pp{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:28px;align-items:start;padding:16px 16px 0;background:none}
+ .live .pp-a{position:sticky;top:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+ .live .pp-a .pp-th{padding-bottom:12px}
+ .live .pp-b>.pp-info{border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:0}
+ .live .pp-b>.pp-sec{border:1px solid var(--line);border-radius:16px}
+ .live .pp-b>.pp-info+.pp-sec{margin-top:0;border-radius:0 0 16px 16px;border-top:0}
+ .live .pp-info h1{font-size:26px;line-height:34px}
+ .live .pp-mini{display:none}
+}
