@@ -168,6 +168,8 @@ module.exports = function (C) {
     /* نوصل إلى كل سوريا: لا رفض لأي محافظة. إذا لم تُدخل أجرة المحافظة بعد تبقى الأجرة صفرًا وتُعلَّم «تُؤكَّد» (shipTbd) */
     const sq = SHIP.quote(items, set, { area: o.area, pay: o.pay, rate, sub: base, coupon: String(b.coupon || '').trim(), days: L.areaDays(o.area) });
     o.ship = sq.fee; o.shipCost = sq.cost; o.shipBy = sq.by || (sq.fee < sq.cost ? 'ebla' : ''); o.carrier = sq.carrier; o.shipDays = sq.days; o.shipTbd = !!sq.tbd;
+    /* الجملة: أجرة الشحن تختلف بحجم الطلبية والوجهة، فتُكتب بعد الاتفاق مع التاجر (shipTbd) */
+    o.ship = 0; o.shipCost = 0; o.shipBy = ''; o.shipTbd = !o.abroad;
     const sd = set.shamDisc || {};
     o.shamOff = 0;
     if (o.pay === 'sham' && sd.on && Number(sd.val) > 0 && (!sd.to || new Date().toISOString().slice(0, 10) <= sd.to) && base >= syp(sd.min || 0, rate)){

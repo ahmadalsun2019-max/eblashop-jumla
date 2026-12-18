@@ -68,15 +68,15 @@ async function main(){
 
   /* ---- التوصيل لكل سوريا والطلب الكبير ---- */
   r = await cust('POST', '/api/orders', Object.assign(order([{ id: 'u1004', q: 1 }]), { area: 'hasaka', addr: 'الحسكة، حي تجريبي قرب الدوار' }));
-  ok(r.s === 200 && r.j.order && r.j.order.area === 'hasaka' && r.j.order.shipDays === '4-6' && r.j.order.shipTbd === false && r.j.order.ship === 250, 'المنطقة الشرقية تُقبل ومدتها 4 إلى 6 أيام، وأجرة الطرد الصغير 2.5$ لكل سوريا', r.j.order && { a: r.j.order.area, d: r.j.order.shipDays, t: r.j.order.shipTbd });
+  ok(r.s === 200 && r.j.order && r.j.order.area === 'hasaka' && r.j.order.shipDays === '4-6' && r.j.order.shipTbd === true && r.j.order.ship === 0, 'المنطقة الشرقية تُقبل ومدتها 4 إلى 6 أيام، والجملة: أجرة الشحن تُؤكَّد مع التاجر', r.j.order && { a: r.j.order.area, d: r.j.order.shipDays, t: r.j.order.shipTbd });
   r = await cust('POST', '/api/orders', Object.assign(order([{ id: 'u1004', q: 1 }]), { area: 'tartus', addr: 'طرطوس، شارع تجريبي قرب الكورنيش' }));
   ok(r.s === 200 && r.j.order && r.j.order.shipDays === '2-4', 'باقي المحافظات تُقبل ومدتها 2 إلى 4 أيام', r.j.order && r.j.order.shipDays);
   r = await cust('POST', '/api/orders', Object.assign(order([{ id: 'u1004', q: 1 }]), { area: 'mars' })); ok(r.s >= 400, 'محافظة غير معروفة تُرفض', r.s);
   r = await cust('POST', '/api/orders', order([{ id: 'u1001', q: 6 }]));
   const big = r.j.order || {};
-  ok(r.s === 200 && big.total === 6250 && big.ship === 250 && big.dep === 0 && big.conf === true && big.status === 'dep', 'طلب فوق 50 دولارًا: بلا عربون وينتظر تأكيد واتساب', { total: big.total, dep: big.dep, conf: big.conf, st: big.status });
+  ok(r.s === 200 && big.total === 6000 && big.ship === 0 && big.dep === 0 && big.conf === true && big.status === 'dep', 'طلب فوق 50 دولارًا: بلا عربون وينتظر تأكيد واتساب', { total: big.total, dep: big.dep, conf: big.conf, st: big.status });
   r = await cust('POST', '/api/orders', order([{ id: 'u1001', q: 5 }]));
-  ok(r.s === 200 && r.j.order.total === 5250 && r.j.order.conf && r.j.order.status === 'dep', 'الجملة: حتى الطلب الصغير ينتظر التأكيد', r.j.order && { total: r.j.order.total, conf: r.j.order.conf });
+  ok(r.s === 200 && r.j.order.total === 5000 && r.j.order.conf && r.j.order.status === 'dep', 'الجملة: حتى الطلب الصغير ينتظر التأكيد', r.j.order && { total: r.j.order.total, conf: r.j.order.conf });
 
   /* ---- الفريق ---- */
   r = await owner('POST', '/api/users', { phone: '0955000001', role: 'staff', name: 'موظف تجريبي' }); const inv = r.j.code;
@@ -98,7 +98,7 @@ async function main(){
   /* ---- الطلب الكبير: الموظف يسجّل تأكيد الزبون ---- */
   r = await staff('POST', '/api/sync', { changes: [{ coll: 'orders', id: big.no, data: { status: 'new', depOk: true } }] });
   const bo = (await owner('GET', '/api/boot')).j.docs.find(d => d.coll === 'orders' && d.id === big.no).data;
-  ok(bo.status === 'new' && bo.depOk === true && bo.total === 6250, 'الموظف يسجّل تأكيد واتساب فيبدأ تجهيز الطلب الكبير', { st: bo.status, ok: bo.depOk });
+  ok(bo.status === 'new' && bo.depOk === true && bo.total === 6000, 'الموظف يسجّل تأكيد واتساب فيبدأ تجهيز الطلب الكبير', { st: bo.status, ok: bo.depOk });
 
   /* ---- دور المندوب أُلغي ---- */
   r = await owner('POST', '/api/users', { phone: '0955000002', role: 'courier', name: 'مندوب تجريبي' }); ok(r.s >= 400, 'دور المندوب أُلغي: لا يُضاف مندوب', r.s);
@@ -149,9 +149,9 @@ async function main(){
   await owner('POST', '/api/custs/tr', { phone: '0944000333', st: 'ok', kind: 'local' });
   const order2 = (items, more) => Object.assign({ name: 'زبون ثانٍ', phone: '0944000333', area: 'homs', addr: 'حمص، حي تجريبي قرب الساعة', items, pay: 'cod' }, more || {});
   r = await cust2('POST', '/api/orders', order2([{ id: 'u1011', q: 1 }, { id: 'u1001', q: 1 }]));
-  ok(r.s === 200 && r.j.order.ship === 450, 'أجرة الطلب = أجرة أكبر طرد في السلة (وسط 4.5$)', r.j.order && r.j.order.ship);
+  ok(r.s === 200 && r.j.order.ship === 0 && r.j.order.shipTbd, 'الجملة: أجرة الشحن تُؤكَّد مع التاجر', r.j.order && r.j.order.ship);
   r = await cust2('POST', '/api/orders', order2([{ id: 'u1010', q: 1 }]));
-  ok(r.s === 200 && r.j.order.ship === 1000 && r.j.order.conf === true, 'غسالة: أجرة 10$ والطلب الكبير ينتظر التأكيد', r.j.order && { s: r.j.order.ship, c: r.j.order.conf });
+  ok(r.s === 200 && r.j.order.ship === 0 && r.j.order.conf === true, 'طلب كبير: ينتظر التأكيد', r.j.order && { s: r.j.order.ship, c: r.j.order.conf });
   const KEY = 'smoke-key-0123456789abcdef';
   r = await cust2('POST', '/api/orders', order2([{ id: 'u1011', q: 1 }], { key: KEY })); const firstNo = r.j.order && r.j.order.no;
   r = await cust2('POST', '/api/orders', order2([{ id: 'u1011', q: 1 }], { key: KEY }));

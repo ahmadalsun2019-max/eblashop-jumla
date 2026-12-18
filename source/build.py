@@ -17,12 +17,12 @@ if SRV: h = h.replace('</head>', '<link rel="manifest" href="/pwa/manifest.webma
 # نسخة الخادم هي المتجر الحقيقي: نص الجولة التجريبية لا يدخل الصفحة (تقرؤه محركات البحث ومعاينات الروابط)
 if SRV: h = re.sub(r'<h1>[^<]*</h1>\s*<p class="lead">[^<]*</p>', '', h, count=1)
 else: h = re.sub(r'<!--META-->.*?<!--/META-->\n?', '', h, count=1, flags=re.S)
-h = h.replace('/*BASECSS*/', rd('base.css')).replace('/*APPCSS*/', rd('app.css') + '\n' + rd('app2.css') + '\n' + rd('final.css') + '\n' + rd('v11.css') + '\n' + rd('fix12.css') + '\n' + rd('look13.css') + '\n' + rd('ship14.css') + '\n' + rd('look15.css') + '\n' + rd('v16.css'))
+h = h.replace('/*BASECSS*/', rd('base.css')).replace('/*APPCSS*/', rd('app.css') + '\n' + rd('app2.css') + '\n' + rd('final.css') + '\n' + rd('v11.css') + '\n' + rd('fix12.css') + '\n' + rd('look13.css') + '\n' + rd('ship14.css') + '\n' + rd('look15.css') + '\n' + rd('v16.css') + '\n' + rd('jumla.css'))
 h = h.replace('/*QRJS*/', '\n/* qrcodejs (MIT) davidshimjs */\n' + qr + '\n')
 # البند 140: كود الإدارة والمورد (team) والقاموس الإنجليزي (en) ملفان مستقلان يُحمَّلان عند الحاجة، فتبقى صفحة الزبون أخف
 import hashlib
 c2 = rd('app2c.js'); cut = c2.index('/*@@MAIN@@')
-team = c2[:cut] + '\n' + rd('contract_tpl.js') + '\n' + rd('contract.js') + '\n' + rd('final_adm.js') + '\n' + rd('team_tail.js')
+team = c2[:cut] + '\n' + rd('contract_tpl.js') + '\n' + rd('contract.js') + '\n' + rd('final_adm.js') + '\n' + rd('team_tail.js') + '\n' + rd('jumla_adm.js')
 en = '(function(){\n' + rd('i18n_en.js') + '\n' + rd('i18n_en16.js') + '\nwindow.eblaEn(EN_DICT);\n})();\n'
 jsdir = os.path.join(out, 'js')
 if os.path.isdir(jsdir): shutil.rmtree(jsdir)
@@ -33,7 +33,7 @@ for k, body in (('team', team), ('en', en)):
     open(os.path.join(out, name), 'w', encoding='utf8').write(body)
     chunk[k] = name
 h = h.replace('/*COMMONJS*/', 'const EMPTY = ' + ('false' if DEMO else 'true') + ';\nconst SERVER = ' + ('true' if SRV else 'false') + ";\nconst CHUNK = {team:'%s', en:'%s'};\n" % (chunk['team'], chunk['en']) + rd('common2_head.js') + '\n' + rd('common2_tail.js'))
-h = h.replace('/*APPJS*/', rd('app2a.js') + '\n' + rd('app2b.js') + '\n' + c2[cut:] + '\n' + (rd('app2s.js') + '\n' if SRV else '') + rd('extras.js') + '\n' + rd('ship.js') + '\n' + rd('final.js') + '\n' + rd('v11.js') + '\n' + rd('i18n.js') + '\n' + rd('fix12.js') + '\n' + rd('look13.js') + '\n' + rd('ship14.js') + '\n' + rd('app2d.js') + '\n' + rd('v16.js'))
+h = h.replace('/*APPJS*/', rd('app2a.js') + '\n' + rd('app2b.js') + '\n' + c2[cut:] + '\n' + (rd('app2s.js') + '\n' if SRV else '') + rd('extras.js') + '\n' + rd('ship.js') + '\n' + rd('final.js') + '\n' + rd('v11.js') + '\n' + rd('i18n.js') + '\n' + rd('fix12.js') + '\n' + rd('look13.js') + '\n' + rd('ship14.js') + '\n' + rd('app2d.js') + '\n' + rd('v16.js') + '\n' + rd('jumla.js'))
 open(os.path.join(out, 'index.html'), 'w', encoding='utf8').write(h)
 for sub in (('img', 'fonts', 'sheikh') if DEMO else ('fonts', 'sheikh', 'pwa') if SRV else ('fonts', 'sheikh')):
     d = os.path.join(out, sub)

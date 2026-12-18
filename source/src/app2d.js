@@ -59,7 +59,7 @@ screenEl.addEventListener('click', function(e){
       $$('#szs button').forEach(function(b){ const on = b.dataset.sz === t.dataset.sz; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       const l = $('#zLab'); if (l) l.textContent = t.dataset.sz; break;
     }
-    case 'pq': { const pp = PMAP[route.slice(2)]; if (!pp) break; const s = S.sel[pp.id]; s.q = Math.max(1, Math.min(10, s.q + (+t.dataset.d))); $('#pqv').textContent = s.q; break; }
+    case 'pq': { const pp = PMAP[route.slice(2)]; if (!pp) break; const s = S.sel[pp.id]; s.q = Math.max(jmMoq(pp), Math.min(99999, (Number(s.q) || 0) + (+t.dataset.d))); const qv = $('#pqv'); if (qv){ if (qv.tagName === 'INPUT') qv.value = s.q; else qv.textContent = s.q; } jmQtySum(pp); break; }
     case 'sizeguide': if (p) sheetSize(p); break;
     case 'pickSize': {
       const pp = PMAP[S.qsz]; if (!pp) break; S.sel[pp.id] = S.sel[pp.id] || {ci:0, sz:'', q:1}; S.sel[pp.id].sz = t.dataset.sz;
@@ -83,8 +83,10 @@ screenEl.addEventListener('click', function(e){
     case 'sq': { S.q = t.dataset.q; const i = $('#sIn'); if (i) i.value = S.q; $('#sRes').innerHTML = searchBody(); break; }
     case 'cq': {
       const it = S.cart[+t.dataset.i]; if (!it) break;
-      it.q = Math.min(20, it.q + (+t.dataset.d));
-      if (it.q < 1){ removeItem(+t.dataset.i); break; }
+      /* الجملة: لا حد أعلى صغير، ولا نزول تحت أقل كمية للمنتج */
+      const mq = jmMoq(PMAP[it.id]);
+      it.q = Math.min(99999, it.q + (+t.dataset.d));
+      if (it.q < mq){ it.q = mq; toast('أقل كمية لهذا المنتج ' + jmQtyText(PMAP[it.id], mq)); }
       persist(); refresh(); updateBadges(); break;
     }
     case 'cdel': removeItem(+t.dataset.i); break;

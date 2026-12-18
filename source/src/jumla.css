@@ -1,0 +1,31 @@
+/* ===== إيبلا شوب جملة ===== */
+.hd .bn .jm-pill,.jm-pill{display:inline-block!important;white-space:nowrap;margin-inline-start:6px;padding:1px 9px;border-radius:999px;background:var(--p);color:#fff;font-size:.62em;font-weight:800;vertical-align:middle;line-height:1.6}
+.jm-lockp{display:inline-flex;align-items:center;gap:4px;color:var(--p)!important;font-weight:800}
+.jm-lockp small{font-size:12px!important;color:var(--p)!important;font-weight:800}
+.pc .pr .jm-lockp small{font-size:11.5px!important}
+.jm-gate{display:flex;box-sizing:border-box;width:auto;max-width:none;align-self:stretch;flex:none;grid-column:1/-1;gap:12px;align-items:center;margin:12px 16px;padding:14px;border:1px solid var(--line,#E7E5E4);border-radius:12px;background:var(--soft,#F5F2EE)}
+.jm-gate .t{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.jm-gate .t b{font-size:15.5px;display:flex;align-items:center;gap:6px}
+.jm-gate .t span{font-size:13.5px;color:var(--mu,#57534E);line-height:1.6}
+.jm-gate img{flex:none}
+.jm-gate.pend{background:#FFF8EC}
+.jm-gate.ok{background:var(--pl,#E3F1EF)}
+.jm-gate.ok b{color:var(--p)}
+.jm-gate.stop b{color:var(--red,#B91C1C)}
+.jm-gbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sheet .jm-gate{margin:0;background:none;border:0;padding:0}
+.jm-unit{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:9px 12px;border-radius:8px;background:var(--soft,#F5F2EE);font-size:14px;font-weight:700}
+.jm-qs{font-size:12.5px;color:var(--mu,#57534E);font-weight:700;margin-top:2px}
+.stp input#pqv{width:64px;text-align:center;font:inherit;font-weight:800;font-size:16px;border:1px solid var(--line,#E7E5E4);border-radius:8px;padding:4px 2px;background:transparent;color:inherit;-moz-appearance:textfield}
+.stp input#pqv::-webkit-inner-spin-button,.stp input#pqv::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.jm-hint{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;margin-bottom:12px;border-radius:8px;background:var(--soft,#F5F2EE);font-size:13.5px;line-height:1.6}
+.jm-warn h3{color:var(--red,#B91C1C)}
+.jm-tr{margin:10px 16px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;border:1px solid var(--line,#E7E5E4);border-radius:12px}
+.jm-tr .h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.jm-tr .h b{font-size:15.5px;margin-inline-end:auto}
+.jm-tr small{color:var(--mu,#57534E);font-size:13px;font-weight:600}
+.jm-tr .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+/* الجملة: الدفع عند الاستلام فقط، ولا نقاط ولا كوبونات ولا ليرة */
+[data-act="coPay"][data-v="sham"],[data-act="asPay"][data-v="sham"],#cpForm,.coupon,[data-act="apCur"][data-v="syp"]{display:none!important}
+.hd .bn.big .jm-pill{font-size:13px!important;line-height:20px;padding:1px 10px;color:#fff!important;font-weight:800!important}
+.pp-info .jm-unit{margin:6px 0 0}

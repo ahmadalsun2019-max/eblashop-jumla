@@ -388,7 +388,7 @@ screenEl.addEventListener('click', function(e){
   if (!SERVER) return;
   if (a === 'cuReg' || a === 'cuLogin'){
     const err = $('#cuErr'), body = {phone:val('cuPhone'), pass:($('#cuPw') || {}).value || ''};
-    if (a === 'cuReg'){ body.name = val('cuName'); body.dob = val('cuDob'); body.ref = val('cuRef'); if (val('cuWhere') === 'out'){ body.country = val('cuCountry'); body.area = ABROAD; if (body.country.length < 2){ const er = $('#cuErr'); if (er) er.textContent = 'اكتب اسم البلد'; return; } } }
+    if (a === 'cuReg'){ body.name = val('cuName'); body.shop = val('cuShop'); body.act = val('cuAct'); body.city = val('cuCity'); if (val('cuWhere') === 'out'){ body.country = val('cuCountry'); body.area = ABROAD; if (body.country.length < 2){ const er = $('#cuErr'); if (er) er.textContent = 'اكتب اسم البلد'; return; } } }
     t.disabled = true;
     apiCall('POST', a === 'cuReg' ? '/api/cust/register' : '/api/login', body).then(function(r){
       API.tok = r.token; save(K + 'tok', r.token); setMe(r.me);
