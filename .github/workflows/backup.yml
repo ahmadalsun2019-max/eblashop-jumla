@@ -16,7 +16,7 @@ jobs:
         id: dump
         env:
           IP: ${{ secrets.SERVER_IP }}
-                    SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
           BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
           OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
           GH_TOKEN: ${{ github.token }}
